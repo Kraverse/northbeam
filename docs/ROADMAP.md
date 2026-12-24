@@ -1,7 +1,7 @@
 # Northbeam — Development Roadmap
 
 **Last reviewed:** 2026-12-24  
-**Overall status:** Milestone 0 — foundation and architecture review. The frontend prototype is in GitHub `main`; the architecture recommendation is documented but not yet approved. No milestone exit criteria have been met.
+**Overall status:** Milestone 0 — architecture approved; compatibility and engineering baseline are next. The frontend prototype is in GitHub `main`. No backend milestone exit criteria have been met.
 
 Status labels:
 - `[x]` completed and verified.
@@ -16,20 +16,19 @@ Delivery style: short, reviewable iterations. Complete one bounded iteration, ve
 - [x] Add product specification, development instructions, architecture baseline, demo-data policy and roadmap.
 - [x] Integrate the frontend prototype into GitHub and merge PR #1 into `main` (2026-12-24; merge commit `26276cf`).
 - [x] Record the current prototype state and distinguish UI-only screens from working features.
-- [~] Complete architecture review recommendation using current official provider documentation; recommendation is recorded in `docs/ARCHITECTURE.md` and T-001–T-007 in `docs/DECISIONS.md`.
-- [ ] Owner approves, rejects or revises the proposed technology choices.
-- [ ] Verify the selected deployment adapter against the existing Next.js routes and configuration.
-- [ ] Establish formatting, lint, type-check, test and CI configuration. (A build and lint were run on the integration worktree before merge; 25 lint warnings remain; no test suite or CI workflow is present.)
+- [x] Complete architecture review recommendation and record owner approval of T-001–T-007 in `docs/DECISIONS.md` (2026-12-24).
+- [ ] Verify Cloudflare deployment compatibility against the existing Next.js routes and configuration; select vinext or OpenNext based on a reproducible spike.
+- [ ] Establish formatting, lint, type-check, test and CI configuration. (25 lint warnings were previously recorded; no test suite or CI workflow is present.)
 - [ ] Establish reproducible local setup and a safe environment-variable workflow.
 
-**Exit criteria:** Owner-approved architecture; compatibility path selected; reproducible local setup; quality checks/CI in place; no backend implementation starts before approval.
+**Exit criteria:** Compatibility path selected; reproducible local setup; quality checks/CI in place; no backend implementation starts before the baseline is ready.
 
 ## Milestone 1 — Application foundation and identity
 
 - [~] Next.js App Router scaffold and role-aware UI shell exist.
 - [~] Shared visual tokens and core UI primitives exist.
 - [~] Google login and workspace onboarding screens exist visually only.
-- [ ] Add Supabase migrations for workspaces, profiles, memberships and invitations.
+- [ ] Provision Supabase project in Mumbai only after owner confirms readiness; create migrations for workspaces, profiles, memberships and invitations.
 - [ ] Implement Google OAuth and secure callback/session handling.
 - [ ] Implement workspace owner bootstrap, invitation acceptance and membership lifecycle.
 - [ ] Enforce role permissions and tenant isolation on the server and in database RLS.
@@ -122,4 +121,9 @@ Delivery style: short, reviewable iterations. Complete one bounded iteration, ve
 
 ## Current next task
 
-**Owner review of the architecture recommendation.** Review `docs/ARCHITECTURE.md` and T-001 through T-007 in `docs/DECISIONS.md`. Approve or revise the decisions explicitly. Do not start Milestone 1 or add provider-specific code until that approval is recorded.
+**Milestone 0, Iteration 1 — deployment compatibility and engineering baseline.**
+1. Inspect the actual Next.js configuration, root layout, route handlers and package scripts.
+2. Reproduce a clean install/build/lint in an isolated environment.
+3. Run a bounded Cloudflare compatibility spike; choose vinext or OpenNext based on the actual blockers and generated output.
+4. Add only the required quality tooling and CI after confirming compatibility; keep the current app working.
+5. Do not provision paid infrastructure, create the Supabase project, add secrets, or deploy until the relevant owner gate is confirmed.
