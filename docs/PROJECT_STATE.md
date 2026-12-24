@@ -1,24 +1,34 @@
 # Northbeam — Current Project State
 
-> This file is the cross-account handoff source of truth. Update it at the end of every development iteration. A new AI session must be able to continue from this file and the repository without prior chat history.
+> This is the cross-account handoff source of truth. Update it at the end of every development iteration. A new AI session must be able to continue without previous chat history.
 
 ## Current status
 
 - **Overall phase:** Foundation / architecture review
 - **Current milestone:** Milestone 0 — Repository and architecture foundation
-- **Current iteration:** 0 — Documentation setup
+- **Current iteration:** 0 — Documentation foundation committed
 - **Application implementation:** Not started
 - **UI implementation status:** Seven screens exist as visual design references from the planning conversation; they are not verified application functionality.
 - **Repository:** `Kraverse/northbeam`
 - **Default branch:** `main`
-- **Latest known commit:** `ae58050c1fd34a8a0fe7aebb243b7304fcc5b092` — `docs: initialize Northbeam repository` (README bootstrap; the documentation foundation commit follows this commit).
+- **Visibility:** Public
+- **Foundation documentation commit:** `e146625dd19ffaf59856c23c507c23f9ebd9b3e7`
+- **Current HEAD:** Always inspect `git log -1` / GitHub branch metadata at session start; do not assume this file's commit hash is the current HEAD.
 
 ## Verified completed work
 
 - [x] Public GitHub repository exists.
 - [x] Default branch is `main`.
-- [x] Initial README was committed.
-- [ ] Full project documentation foundation (in progress until all linked files are committed and verified).
+- [x] `README.md` created.
+- [x] `CLAUDE.md` created with short-iteration and account-handoff rules.
+- [x] `docs/PRODUCT_SPEC.md` created.
+- [x] `docs/ARCHITECTURE.md` created (evaluation baseline; stack not approved).
+- [x] `docs/ROADMAP.md` created.
+- [x] `docs/PROJECT_STATE.md` created.
+- [x] `docs/DECISIONS.md` created.
+- [x] `docs/DEMO_DATA.md` created.
+- [x] GitHub tree and key handoff files verified after push.
+- [ ] Owner review of product scope and architecture recommendation.
 - [ ] Approved technology architecture.
 - [ ] Application scaffold.
 - [ ] Authentication, database, AI, and UI implementation.
@@ -35,7 +45,7 @@
 - Favor free-tier-first tools, but verify current quotas and limitations; do not assume unlimited availability.
 - Work in short iterations. GitHub documentation—not chat history—is the handoff mechanism.
 
-## Current iteration files
+## Files currently in the repository
 
 - `README.md`
 - `CLAUDE.md`
@@ -48,17 +58,19 @@
 
 ## Verification record
 
-- Repository metadata inspected through GitHub.
+- Repository metadata inspected through GitHub: public repository, `main` default branch, write permission available.
+- The initial repository was empty before documentation setup.
+- The README bootstrap commit and documentation foundation commit were pushed to `main`.
+- The root listing and all six files in `docs/` were verified on `main`; `CLAUDE.md`, `docs/PROJECT_STATE.md`, and `docs/PRODUCT_SPEC.md` were fetched successfully.
 - No application code or test suite exists yet.
 - No application tests, type checks, lint checks, or build checks have been run.
-- The repository was empty before the README bootstrap commit.
 
 ## Blockers / pending owner decisions
 
 - Owner review of the product specification and scope.
-- Owner approval of the proposed technology architecture.
-- Confirm the Google OAuth onboarding/domain policy and the initial workspace creation experience.
-- The original seven UI screenshots are in the planning conversation, not yet committed as repository assets.
+- Owner approval of the recommended technology architecture.
+- Confirm the Google OAuth onboarding/domain policy and initial workspace creation experience.
+- Original seven UI screenshots are in the planning conversation, not committed as repository assets. Provide them to the coding agent or add approved reference images if it needs visual inspection.
 
 ## Exact next task
 
