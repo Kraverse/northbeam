@@ -80,3 +80,25 @@ Cancellation, rejection, permission denial, duplicate submission, and mock failu
 Do not show alarming sample messages such as "production database connection timeouts are affecting production" without clearly marking the content as simulated. Prefer copy such as "DEMO INCIDENT — simulated service latency scenario."
 
 All notification, incident, and audit details should make it possible to distinguish simulated events from real operations.
+
+## 9. Implementation status (prototype, `c400951`)
+
+Status labels: `implemented` = present in the UI; `not started` = absent.
+
+- **Demo indicator — implemented (UI only).** `DEMO WORKSPACE · SYNTHETIC DATA · SIMULATED ACTIONS` is rendered by `AppShell` (`src/components/shell/demo-banner.tsx`) on employee, staff, and admin areas. It has a tooltip. It is not driven by a workspace flag.
+- **Knowledge records — implemented as read-only.** Upload, re-index, and delete controls are removed. Records come from `src/lib/mock-data.ts`.
+- **Alarming copy — relabelled.** TCK-2181, INC-048, the staff critical banner, and the admin approval toast say demo or simulated.
+- **Metric labels — relabelled.** Analytics and dashboard eval values are labelled as sample values. No evaluation has been run.
+- **Simulated adapters — not started.** No adapter, endpoint, or audit record exists. Confirm and approve actions change local UI state only.
+- **Metric derivation — partial.** Some counts are computed from mock arrays. Chart series are hard-coded and not derived from records.
+
+## 10. Rules for new demo data
+
+These rules apply to any fixture added in later iterations.
+
+- Use fictional names and reserved domains (`example.com`, `example.org`) for any new email addresses in fixtures.
+- Phone numbers, addresses and IDs must not resemble real ones.
+- Keep metrics internally consistent: percentages in a breakdown must total 100, and trends must match the stated totals.
+- Relative times must use `DEMO_NOW` (see `src/lib/utils.ts`).
+- Every seeded document, if any, is written for this demo and says so in its header.
+- Mock internal IDs such as `INC-048` or `TCK-2184` are fine. They reference no real system.

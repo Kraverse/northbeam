@@ -1,37 +1,40 @@
 # Northbeam — Development Roadmap
 
-**Overall status:** Not started (documentation foundation only).  
+**Overall status:** Milestone 0 in progress. Architecture not approved. A frontend UI prototype (mock data) is committed locally on `integration/m0-foundation` (`c400951`) and awaiting GitHub push and owner review. No milestone exit criteria are met.
 **Delivery style:** Short, reviewable iterations. Complete one iteration, verify it, update project state, and stop for owner review before the next major task.
+
+Status labels used below: `[x]` verified, `[~]` implemented in the prototype UI only (mock data, not verified against the milestone's acceptance criteria), `[ ]` not started.
 
 ## Milestone 0 — Repository and architecture foundation
 
 - [x] Create public GitHub repository with `main` default branch.
-- [x] Add initial project documentation.
+- [x] Add initial project documentation (`e146625`, `f45ae2f` on `origin/main`).
+- [~] Integrate the frontend UI prototype onto `integration/m0-foundation` (owner-directed exception, see `docs/DECISIONS.md` P-008). Committed as `573da91` and `c400951`. **Not pushed. Not merged to `main`.** Blocked: this session has no GitHub write access to the repository (push check refused).
 - [ ] Review product scope and architecture recommendation with owner.
 - [ ] Approve technology decisions and document trade-offs.
-- [ ] Establish local development, environment template, formatting, linting, type checking, tests, and CI approach.
+- [ ] Establish local development, environment template, formatting, linting, type checking, tests, and CI approach. (Lint and build run manually; no tests, CI, or formatter configured yet. 25 lint warnings open.)
 
 **Exit criteria:** An approved architecture and a verified empty application scaffold with reproducible local setup.
 
 ## Milestone 1 — Application foundation and identity
 
-- [ ] Create the app scaffold and shared design tokens matching the approved Northbeam references.
+- [~] Create the app scaffold and shared design tokens matching the approved Northbeam references. (Prototype scaffold and tokens exist; not yet approved as the foundation.)
 - [ ] Implement workspace, user, and membership data model.
 - [ ] Implement Google sign-in and secure callback/session handling.
-- [ ] Implement workspace onboarding and membership/domain authorization.
+- [ ] Implement workspace onboarding and membership/domain authorization. (Onboarding screens exist visually only.)
 - [ ] Enforce role-based server authorization and tenant isolation.
-- [ ] Add synthetic seed data and a persistent demo indicator.
+- [~] Add synthetic seed data and a persistent demo indicator. Indicator implemented in the UI (`DEMO WORKSPACE · SYNTHETIC DATA · SIMULATED ACTIONS`). Seed data is hard-coded in `src/lib/mock-data.ts`, not a seed pipeline.
 - [ ] Add tests for auth, membership, role denial, and cross-tenant isolation.
 
 **Exit criteria:** A user can sign in, enter only an authorized workspace, and see the correct role-specific shell.
 
 ## Milestone 2 — Employee support journeys
 
-- [ ] Employee dashboard with real data from synthetic seed records.
-- [ ] Ticket creation with validation and unique ticket IDs.
-- [ ] Employee ticket list and ticket detail/status.
-- [ ] Request submission and status display.
-- [ ] Assistant conversation UI and seeded knowledge retrieval.
+- [~] Employee dashboard with real data from synthetic seed records. (Renders mock data; not derived from a store.)
+- [~] Ticket creation with validation and unique ticket IDs. (Form exists; no persistence.)
+- [~] Employee ticket list and ticket detail/status. (Mock data only.)
+- [~] Request submission and status display. (Local state only.)
+- [~] Assistant conversation UI and seeded knowledge retrieval. (Scripted keyword answers; no retrieval.)
 - [ ] Answers with verifiable citations and no-answer fallback.
 - [ ] Tests for ticket and request permissions and end-to-end employee flow.
 
@@ -40,7 +43,7 @@
 ## Milestone 3 — AI triage and support intelligence
 
 - [ ] Ticket category and priority suggestions.
-- [ ] Confidence/rationale display with calibrated language.
+- [ ] Confidence/rationale display with calibrated language. (Mock confidence values are displayed; not calibrated.)
 - [ ] Similar ticket retrieval limited to the current workspace.
 - [ ] Duplicate candidate detection with evidence.
 - [ ] Staff reply suggestions grounded in ticket context/knowledge.
@@ -54,7 +57,7 @@
 - [ ] Implement mock device status and VPN status checks.
 - [ ] Implement mock password-reset workflow.
 - [ ] Implement mock software access/installation request.
-- [ ] Add explicit confirmation and cancellation UI.
+- [ ] Add explicit confirmation and cancellation UI. (Confirm dialogs exist visually; no server action.)
 - [ ] Add approval gating for restricted actions.
 - [ ] Record action lifecycle in audit events.
 - [ ] Test unauthorized, unconfirmed, duplicate, approved, rejected, and failed actions.
@@ -63,24 +66,24 @@
 
 ## Milestone 5 — IT support operations
 
-- [ ] Staff queue, filters, sorting, assignment, and status changes.
-- [ ] Ticket detail with conversation and internal notes.
-- [ ] Public reply workflow and suggested reply editor.
-- [ ] Incident detail, lifecycle, and related-ticket links.
+- [~] Staff queue, filters, sorting, assignment, and status changes. (Filters render; assignment and status are local state.)
+- [~] Ticket detail with conversation and internal notes. (Display and local state.)
+- [~] Public reply workflow and suggested reply editor. (Visual; no send.)
+- [~] Incident detail, lifecycle, and related-ticket links. (Mock incidents labelled as demo incidents.)
 - [ ] Duplicate review, false-positive handling, and ticket-to-incident linking.
-- [ ] Staff dashboard metrics derived from underlying records.
+- [~] Staff dashboard metrics. (Counts are computed from mock records; not persisted.)
 - [ ] Tests for staff permissions, ticket state transitions, and incident links.
 
 **Exit criteria:** IT staff can process a ticket from intake through resolution and manage related incidents.
 
 ## Milestone 6 — Admin, governance, and notifications
 
-- [ ] Admin dashboard and workspace people/roles management.
-- [ ] Access/software approval queue and request detail.
-- [ ] Approval/rejection with reason and simulated execution state.
-- [ ] Audit log with filters and resource/actor drill-down.
-- [ ] Notification center and notification read states.
-- [ ] Analytics based on documented calculations and date windows.
+- [~] Admin dashboard and workspace people/roles management. (Display only.)
+- [~] Access/software approval queue and request detail. (Approve and reject change local state only.)
+- [~] Approval/rejection with reason and simulated execution state. (Copy says "simulated"; no execution or audit record.)
+- [~] Audit log with filters and resource/actor drill-down. (Mock entries; not written by actions.)
+- [~] Notification center and notification read states. (Display only.)
+- [~] Analytics based on documented calculations and date windows. (Charts use hard-coded sample series, labelled as sample values.)
 - [ ] Tests for approvals, audit immutability/coverage, and admin access.
 
 **Exit criteria:** Admin can govern requests and workspace activity with a traceable record.
@@ -92,13 +95,13 @@
 - [ ] Security review: tenant isolation, permissions, OAuth, input validation, prompt/tool injection, rate limits, and secret handling.
 - [ ] Seed a coherent synthetic demo workspace and repeatable scenario.
 - [ ] Document setup, environment configuration, deployment, limitations, and demo script.
-- [ ] Verify no UI or copy falsely implies live production monitoring or real IT actions.
+- [~] Verify no UI or copy falsely implies live production monitoring or real IT actions. (Alarming mock copy relabelled in the prototype; review still required.)
 
 **Exit criteria:** A reproducible, testable demo of the core end-to-end MVP.
 
 ## Deferred / post-MVP
 
-- Full document upload and document management UI.
+- Full document upload and document management UI. (Removed from the prototype's MVP screens in `c400951`; knowledge records are read-only.)
 - Real enterprise directory/device/MDM/identity integrations.
 - Advanced workflow builder and custom policy engine.
 - Billing and subscription management.

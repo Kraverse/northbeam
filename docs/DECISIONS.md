@@ -25,11 +25,13 @@ This file records accepted and proposed product/technical decisions. Update it w
 - **Status:** Accepted
 - **Decision:** The initial MVP includes knowledge-grounded AI answers and citations using seeded knowledge records. Full document upload and document-management screens are deferred.
 - **Context:** Keep the first product scope focused on the employee support and IT operations workflows.
+- **Consequences:** See P-009 for how the prototype applies this.
 
 ### P-004 — Synthetic demo workspace
 - **Status:** Accepted
 - **Decision:** All initial demo companies, people, tickets, incidents, conversations, activity, charts, and metrics are fictional synthetic data. The product must clearly label the demo workspace.
 - **Context:** The values shown in the visual references are design/sample content, not real business records.
+- **Consequences:** The prototype shows a persistent `DEMO WORKSPACE · SYNTHETIC DATA · SIMULATED ACTIONS` indicator on every role area. Alarming mock copy (a simulated incident and simulated banner text) and analytics values are labelled as demo or sample values (`c400951`).
 
 ### P-005 — Mock-only IT actions for the initial MVP
 - **Status:** Accepted
@@ -46,6 +48,22 @@ This file records accepted and proposed product/technical decisions. Update it w
 - **Decision:** Prefer free-tier services for the MVP, but verify current quotas, restrictions, terms, and upgrade triggers. No paid dependency without owner approval.
 - **Context:** Cost discipline is important, but free tiers must not be described as unlimited or guaranteed 24/7.
 
+### P-008 — Owner-directed prototype integration before architecture approval
+- **Status:** Accepted (owner-directed exception to the architecture-approval gate in `docs/ARCHITECTURE.md` §9)
+- **Decision:** The frontend UI prototype (Next.js App Router, mock data, no backend) is committed to branch `integration/m0-foundation`, created from GitHub `main`, so that GitHub holds the prototype. It is **not merged to `main`**. This decision does not approve any technology choice. T-001 through T-005 keep their status.
+- **Context:** The prototype existed only in a local repository whose history is unrelated to GitHub `main` (no common ancestor). The owner required GitHub to be the single source of truth. Because histories are unrelated, no automatic merge was performed. The prototype was instead transferred into a separate worktree based on GitHub `main`, and the GitHub documentation was preserved.
+- **Consequences:**
+  - Framework and library choices visible in the prototype (Next.js 16, React 19, Tailwind 4, Radix-based primitives, Recharts) are implementation facts, not architecture decisions, and may be revisited in the architecture review.
+  - Owner review is required before merging to `main`.
+  - Architecture approval still gates any backend, authentication, database, AI, or simulated-adapter work.
+  - No feature beyond the prototype is authorised by this decision.
+
+### P-009 — Knowledge base is read-only in the MVP prototype
+- **Status:** Accepted
+- **Decision:** The knowledge base (staff) and documents (admin) screens are read-only lists of seeded demo records. Upload, re-index, and delete controls are removed from the MVP screens.
+- **Context:** Applies P-003. Document management is deferred. Seeded records are the only knowledge source for the MVP.
+- **Consequences:** Staff and admin cannot add knowledge in the MVP. Records are added by the developer seed process. The `DocumentsPanel` export was renamed `KnowledgeRecordsList` to reflect this.
+
 ## Technical decisions
 
 ### T-001 — Modular monolith for the MVP
@@ -58,6 +76,7 @@ This file records accepted and proposed product/technical decisions. Update it w
 - **Status:** Open
 - **Decision:** Not yet selected. Evaluate the app framework, database, Google OAuth provider, LLM, embeddings/retrieval, hosting, and test stack in `docs/ARCHITECTURE.md`.
 - **Rule:** Use current official vendor documentation for plan limits and data policies before final recommendation.
+- **Note:** The prototype uses Next.js. This is not a selection under T-002 (see P-008).
 
 ### T-003 — Database and tenant enforcement
 - **Status:** Open
@@ -76,3 +95,9 @@ This file records accepted and proposed product/technical decisions. Update it w
 ## Change record
 
 Add future decisions with an ID, status, date, decision, context, consequences, and owner approval when applicable.
+
+| Date | ID | Change |
+|---|---|---|
+| 2026-12-24 | P-008 | Recorded owner-directed prototype integration onto `integration/m0-foundation` (unmerged). |
+| 2026-12-24 | P-009 | Knowledge base and documents made read-only in the prototype. |
+| 2026-12-24 | P-004 | Consequences extended with demo labelling of alarming copy and sample analytics. |
