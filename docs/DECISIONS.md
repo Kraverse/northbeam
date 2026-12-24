@@ -67,60 +67,56 @@ This file records accepted product decisions separately from proposed technical 
 ## Technical decisions
 
 ### T-001 — Modular monolith
-- **Status:** Proposed
-- **Recommendation:** Use one TypeScript application with clear domain/application/infrastructure boundaries. Do not create separate microservices or a separate FastAPI service for the MVP.
+- **Status:** Accepted (owner approval: 2026-12-24)
+- **Decision:** Use one TypeScript application with clear domain/application/infrastructure boundaries. Do not create separate microservices or a separate FastAPI service for the MVP.
 - **Reason:** Smaller operating surface for a solo developer while keeping provider adapters replaceable.
-- **Approval required:** Yes.
 
 ### T-002 — Web framework and application hosting
-- **Status:** Proposed
-- **Recommendation:** Retain the existing Next.js App Router + React + TypeScript application. Target Cloudflare Workers for server-side hosting, subject to a compatibility spike against the current prototype.
-- **Adapter approach:** Cloudflare currently recommends vinext for Next.js on Workers; its OpenNext adapter supports most features for existing apps. Check the current app (including `cacheComponents`, Suspense and route config) before choosing. Do not assume static export is suitable.
+- **Status:** Accepted (owner approval: 2026-12-24; compatibility gate remains)
+- **Decision:** Retain the existing Next.js App Router + React + TypeScript application. Target Cloudflare Workers for server-side hosting.
+- **Adapter gate:** No adapter is selected yet. Run a compatibility spike against the current app (including `cacheComponents`, Suspense and route config); compare Cloudflare's currently recommended vinext path with OpenNext for existing-app compatibility. Do not assume static export is suitable.
 - **Reason:** GitHub Pages is static-only; Vercel Hobby terms limit use to personal/non-commercial projects; Render Free is not a production service and sleeps when idle.
-- **Approval required:** Yes. Minimum Cloudflare Workers Paid cost currently starts at US$5/month when Free CPU limits are insufficient.
+- **Cost boundary:** Do not enable a paid Cloudflare plan or incur paid usage without a separate owner approval.
 
 ### T-003 — Database and tenant enforcement
-- **Status:** Proposed
-- **Recommendation:** Supabase-managed PostgreSQL in Mumbai (`ap-south-1`), with RLS on every tenant-owned table and pgvector for retrieval.
+- **Status:** Accepted (owner approval: 2026-12-24)
+- **Decision:** Use Supabase-managed PostgreSQL in Mumbai (`ap-south-1`), with RLS on every tenant-owned table and pgvector for retrieval.
 - **Reason:** Combines a relational database, Auth, RLS and vector search; Mumbai is an available region and suits the initial location context.
 - **Trade-off:** Supabase Free currently has 500 MB database, 50k MAU, 5 GB egress and 1 GB file storage; low-activity Free projects can pause after a week and Free does not include automatic backups. Region cannot be changed in place.
 - **Alternative considered:** Neon Free offers 1 GB storage and 100 compute-hours/project/month but requires a separately selected authentication service. Supabase is preferred for fewer moving parts.
-- **Approval required:** Yes.
+- **Provisioning gate:** Do not create a project or select its region until the owner is ready to provision it; region choice is effectively permanent for that project.
 
 ### T-004 — Google identity and workspace onboarding
-- **Status:** Proposed
-- **Recommendation:** Use Supabase Auth with Google OAuth and the official Next.js SSR integration. Start with invitation-based workspace membership; authentication does not automatically grant workspace access. Store role in a membership table and enforce it server-side.
+- **Status:** Accepted (owner approval: 2026-12-24)
+- **Decision:** Use Supabase Auth with Google OAuth and the official Next.js SSR integration. Start with invitation-based workspace membership; authentication does not automatically grant workspace access. Store role in a membership table and enforce it server-side.
 - **Reason:** Meets the Google sign-in requirement while keeping membership/role checks under application control.
 - **Open implementation detail:** First-workspace owner bootstrap and verified-domain auto-join need an explicit design. Do not allow self-assigned admin roles or auto-join on an unverified email suffix.
-- **Approval required:** Yes.
 
 ### T-005 — Chat model, embeddings and retrieval
-- **Status:** Proposed
-- **Recommendation:** Evaluate Groq `openai/gpt-oss-120b` as the initial chat/tool-use model; use Cloudflare Workers AI `@cf/baai/bge-small-en-v1.5` for 384-dimensional English embeddings; store vectors in Supabase pgvector and combine them with Postgres full-text search.
+- **Status:** Accepted as initial evaluation candidates (owner approval: 2026-12-24)
+- **Decision:** Evaluate Groq `openai/gpt-oss-120b` as the initial chat/tool-use model; use Cloudflare Workers AI `@cf/baai/bge-small-en-v1.5` for 384-dimensional English embeddings; store vectors in Supabase pgvector and combine them with Postgres full-text search.
 - **Reason:** Groq documents tool use and structured JSON outputs for GPT-OSS; Cloudflare documents BGE-small as 384-dimensional, zero-data-retention and limited to 512 input tokens.
 - **Trade-offs:** Groq free quotas are rate-limited and must be checked for the account. Groq says inference data is not retained by default but reliability/abuse logs may be retained up to 30 days unless ZDR is enabled; retained customer data is located in the US. Use synthetic data until data terms and cross-border requirements are reviewed.
-- **Requirement:** Keep both chat and embedding providers behind interfaces; never let model output call tools without server-side validation, authorization and confirmation.
-- **Approval required:** Yes.
+- **Requirement:** Keep both chat and embedding providers behind interfaces; never let model output call tools without server-side validation, authorization and confirmation. Re-evaluate model quality, limits and data terms before any real customer data.
 
 ### T-006 — Testing and CI
-- **Status:** Proposed
-- **Recommendation:** Vitest for unit/domain tests, React Testing Library for component tests, Playwright for browser-level flows, and GitHub Actions for CI.
+- **Status:** Accepted (owner approval: 2026-12-24)
+- **Decision:** Use Vitest for unit/domain tests, React Testing Library for component tests, Playwright for browser-level flows, and GitHub Actions for CI.
 - **Required tests:** RLS/tenant isolation, role denial, ticket state transitions, AI citation grounding, approval policy, confirmation gates, idempotency and audit immutability.
-- **Approval required:** Yes.
 
 ### T-007 — Free-tier and production reliability boundary
-- **Status:** Proposed
-- **Recommendation:** Use Free tiers only for development and a synthetic-data demo. For a service that real customers rely on, budget at least Cloudflare Workers Paid (currently US$5/month minimum) plus Supabase Pro (currently from US$25/month), before model usage, taxes or add-ons.
+- **Status:** Accepted (owner approval: 2026-12-24)
+- **Decision:** Use Free tiers only for development and a synthetic-data demo. For a service that real customers rely on, budget at least Cloudflare Workers Paid (currently US$5/month minimum) plus Supabase Pro (currently from US$25/month), before model usage, taxes or add-ons.
 - **Reason:** Cloudflare Workers Free has a 10 ms CPU limit per invocation; Supabase Free can pause after inactivity and does not include automatic backups.
-- **Approval required:** Yes.
+- **Cost control:** No paid plan, paid usage, or recurring subscription is authorized by this architecture approval. Ask before upgrading or provisioning anything that incurs a charge.
 
 ## Change record
 
 | Date | ID | Change |
 |---|---|---|
 | 2026-12-24 | P-008 | Corrected the prototype publication record after verifying PR #1 merged into `main`. |
-| 2026-12-24 | T-001–T-007 | Added proposed architecture choices from the official-documentation review. None are owner-approved. |
+| 2026-12-24 | T-001–T-007 | Architecture recommendations approved by owner to proceed, with compatibility, provisioning, data and cost gates recorded above. |
 
 ## Owner approval record
 
-No technical decision T-001 through T-007 is accepted as of 2026-12-24. Record explicit owner approval here before provider-specific implementation begins.
+On 2026-12-24, the owner said: "ok lets continue with these" in direct response to the proposed architecture stack. This is recorded as approval of T-001 through T-007 as specified above. This approval authorizes implementation planning and compatibility work only. It does not authorize paid upgrades, external account provisioning, adding secrets, or production deployment. The Cloudflare adapter and first Supabase project provisioning remain explicit gates.
