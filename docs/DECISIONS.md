@@ -1,12 +1,13 @@
 # Northbeam — Decision Log
 
-This file records accepted and proposed product/technical decisions. Update it when a decision is made. Never silently turn a proposal into an approved choice.
+**Last reviewed:** 2026-12-24  
+This file records accepted product decisions separately from proposed technical choices. A recommendation is not accepted until the owner explicitly approves it.
 
 ## Status legend
 
 - **Accepted:** Owner-approved and binding unless explicitly revisited.
-- **Proposed:** Recommended but awaiting owner approval.
-- **Open:** Not yet decided.
+- **Proposed:** Recommended; waiting for owner approval.
+- **Open:** No recommendation has been made or a material choice remains unresolved.
 - **Superseded:** Replaced by a later decision; retain the history.
 
 ## Product decisions
@@ -19,85 +20,107 @@ This file records accepted and proposed product/technical decisions. Update it w
 ### P-002 — Initial user roles
 - **Status:** Accepted
 - **Decision:** The initial product has three primary roles: Employee, IT Support Staff, and Company Admin.
-- **Context:** The seven supplied UI references show these role-specific experiences.
+- **Context:** The product specification and role-based prototype reflect these three experiences.
 
 ### P-003 — Seeded knowledge; defer document-management UI
 - **Status:** Accepted
 - **Decision:** The initial MVP includes knowledge-grounded AI answers and citations using seeded knowledge records. Full document upload and document-management screens are deferred.
-- **Context:** Keep the first product scope focused on the employee support and IT operations workflows.
-- **Consequences:** See P-009 for how the prototype applies this.
+- **Context:** Keep the first product scope focused on employee support and IT operations workflows.
+- **Consequences:** Knowledge records are developer-seeded for the MVP; staff/admin screens are read-only lists.
 
 ### P-004 — Synthetic demo workspace
 - **Status:** Accepted
-- **Decision:** All initial demo companies, people, tickets, incidents, conversations, activity, charts, and metrics are fictional synthetic data. The product must clearly label the demo workspace.
-- **Context:** The values shown in the visual references are design/sample content, not real business records.
-- **Consequences:** The prototype shows a persistent `DEMO WORKSPACE · SYNTHETIC DATA · SIMULATED ACTIONS` indicator on every role area. Alarming mock copy (a simulated incident and simulated banner text) and analytics values are labelled as demo or sample values (`c400951`).
+- **Decision:** All initial demo companies, people, tickets, incidents, conversations, activity, charts and metrics are fictional synthetic data. The product must clearly label the demo workspace.
+- **Context:** Values shown in UI references are sample content, not live company records.
+- **Consequences:** The prototype shows a persistent `DEMO WORKSPACE · SYNTHETIC DATA · SIMULATED ACTIONS` indicator. Sample analytics and alarming mock incident copy are labelled as demo/sample data.
 
 ### P-005 — Mock-only IT actions for the initial MVP
 - **Status:** Accepted
-- **Decision:** Device/VPN checks, password-reset flows, software install/access actions are simulated. No real employee systems are changed. State-changing simulations require explicit confirmation and applicable approval.
+- **Decision:** Device/VPN checks, password-reset flows and software install/access actions are simulated. No real employee systems are changed. State-changing simulations require explicit confirmation and applicable approval.
 - **Context:** Demonstrate agentic workflows safely without production integrations.
 
 ### P-006 — Short development iterations and repository handoff
 - **Status:** Accepted
-- **Decision:** Work in small, testable iterations. The GitHub repository, especially `docs/PROJECT_STATE.md`, is the continuity source of truth across Claude/ChatGPT accounts.
-- **Context:** Usage limits may require switching accounts or sessions; no previous conversation should be required to continue.
+- **Decision:** Work in small, testable iterations. GitHub, especially `docs/PROJECT_STATE.md`, is the continuity source of truth across sessions.
+- **Context:** Each iteration must leave a verifiable handoff and stop for owner review at major gates.
 
 ### P-007 — Free-tier-first infrastructure
 - **Status:** Accepted
-- **Decision:** Prefer free-tier services for the MVP, but verify current quotas, restrictions, terms, and upgrade triggers. No paid dependency without owner approval.
-- **Context:** Cost discipline is important, but free tiers must not be described as unlimited or guaranteed 24/7.
+- **Decision:** Prefer free-tier services for development and the MVP demonstration, but verify current quotas, restrictions, terms and upgrade triggers. No paid dependency without owner approval.
+- **Context:** Cost discipline matters; free tiers must not be described as unlimited or guaranteed 24/7.
 
-### P-008 — Owner-directed prototype integration before architecture approval
-- **Status:** Accepted (owner-directed exception to the architecture-approval gate in `docs/ARCHITECTURE.md` §9)
-- **Decision:** The frontend UI prototype (Next.js App Router, mock data, no backend) is committed to branch `integration/m0-foundation`, created from GitHub `main`, so that GitHub holds the prototype. It is **not merged to `main`**. This decision does not approve any technology choice. T-001 through T-005 keep their status.
-- **Context:** The prototype existed only in a local repository whose history is unrelated to GitHub `main` (no common ancestor). The owner required GitHub to be the single source of truth. Because histories are unrelated, no automatic merge was performed. The prototype was instead transferred into a separate worktree based on GitHub `main`, and the GitHub documentation was preserved.
+### P-008 — Owner-directed frontend prototype integration
+- **Status:** Accepted
+- **Decision:** The frontend prototype was integrated into GitHub and merged into `main` through PR #1 on 2026-12-24 (merge commit `26276cf8a38369f4aa6feab2844b8087f074200e`).
+- **Context:** The prototype began in a local repository with unrelated history. It was transferred onto a branch based on GitHub `main`, then merged through a normal pull request.
 - **Consequences:**
-  - Framework and library choices visible in the prototype (Next.js 16, React 19, Tailwind 4, Radix-based primitives, Recharts) are implementation facts, not architecture decisions, and may be revisited in the architecture review.
-  - Owner review is required before merging to `main`.
-  - Architecture approval still gates any backend, authentication, database, AI, or simulated-adapter work.
-  - No feature beyond the prototype is authorised by this decision.
+  - The current GitHub `main` contains the UI prototype and docs.
+  - Next.js 16, React 19, Tailwind 4, Radix-based primitives and Recharts are implementation facts, not yet owner-approved architecture decisions.
+  - This integration did not approve a backend, database, authentication provider, AI provider or hosting provider.
 
 ### P-009 — Knowledge base is read-only in the MVP prototype
 - **Status:** Accepted
-- **Decision:** The knowledge base (staff) and documents (admin) screens are read-only lists of seeded demo records. Upload, re-index, and delete controls are removed from the MVP screens.
-- **Context:** Applies P-003. Document management is deferred. Seeded records are the only knowledge source for the MVP.
-- **Consequences:** Staff and admin cannot add knowledge in the MVP. Records are added by the developer seed process. The `DocumentsPanel` export was renamed `KnowledgeRecordsList` to reflect this.
+- **Decision:** The staff knowledge-base and admin documents screens are read-only lists of seeded demo records. Upload, re-index and delete controls are removed from the MVP screens.
+- **Context:** Applies P-003. Full document management is deferred.
+- **Consequences:** Records are added through a controlled developer seed process.
 
 ## Technical decisions
 
-### T-001 — Modular monolith for the MVP
+### T-001 — Modular monolith
 - **Status:** Proposed
-- **Decision:** Prefer a modular monolith with clear domain/application/infrastructure boundaries rather than microservices.
-- **Reason:** Simpler deployment and operations for an initial solo-developer MVP while preserving replaceable service adapters.
-- **Approval needed:** Owner review with the full stack recommendation.
+- **Recommendation:** Use one TypeScript application with clear domain/application/infrastructure boundaries. Do not create separate microservices or a separate FastAPI service for the MVP.
+- **Reason:** Smaller operating surface for a solo developer while keeping provider adapters replaceable.
+- **Approval required:** Yes.
 
-### T-002 — Technology provider selection
-- **Status:** Open
-- **Decision:** Not yet selected. Evaluate the app framework, database, Google OAuth provider, LLM, embeddings/retrieval, hosting, and test stack in `docs/ARCHITECTURE.md`.
-- **Rule:** Use current official vendor documentation for plan limits and data policies before final recommendation.
-- **Note:** The prototype uses Next.js. This is not a selection under T-002 (see P-008).
+### T-002 — Web framework and application hosting
+- **Status:** Proposed
+- **Recommendation:** Retain the existing Next.js App Router + React + TypeScript application. Target Cloudflare Workers for server-side hosting, subject to a compatibility spike against the current prototype.
+- **Adapter approach:** Cloudflare currently recommends vinext for Next.js on Workers; its OpenNext adapter supports most features for existing apps. Check the current app (including `cacheComponents`, Suspense and route config) before choosing. Do not assume static export is suitable.
+- **Reason:** GitHub Pages is static-only; Vercel Hobby terms limit use to personal/non-commercial projects; Render Free is not a production service and sleeps when idle.
+- **Approval required:** Yes. Minimum Cloudflare Workers Paid cost currently starts at US$5/month when Free CPU limits are insufficient.
 
 ### T-003 — Database and tenant enforcement
-- **Status:** Open
-- **Decision:** Select a managed relational database approach with explicit workspace ownership, server-side authorization, and a tested tenant-isolation strategy.
-- **Rule:** Do not rely exclusively on frontend filtering or client-supplied workspace IDs.
+- **Status:** Proposed
+- **Recommendation:** Supabase-managed PostgreSQL in Mumbai (`ap-south-1`), with RLS on every tenant-owned table and pgvector for retrieval.
+- **Reason:** Combines a relational database, Auth, RLS and vector search; Mumbai is an available region and suits the initial location context.
+- **Trade-off:** Supabase Free currently has 500 MB database, 50k MAU, 5 GB egress and 1 GB file storage; low-activity Free projects can pause after a week and Free does not include automatic backups. Region cannot be changed in place.
+- **Alternative considered:** Neon Free offers 1 GB storage and 100 compute-hours/project/month but requires a separately selected authentication service. Supabase is preferred for fewer moving parts.
+- **Approval required:** Yes.
 
 ### T-004 — Google identity and workspace onboarding
-- **Status:** Open
-- **Decision:** Google sign-in is the intended first authentication path, but provider choice, domain verification, invitation rules, account linking, and admin bootstrap need design.
-- **Rule:** Do not assume any Google account can automatically create or join a company workspace.
+- **Status:** Proposed
+- **Recommendation:** Use Supabase Auth with Google OAuth and the official Next.js SSR integration. Start with invitation-based workspace membership; authentication does not automatically grant workspace access. Store role in a membership table and enforce it server-side.
+- **Reason:** Meets the Google sign-in requirement while keeping membership/role checks under application control.
+- **Open implementation detail:** First-workspace owner bootstrap and verified-domain auto-join need an explicit design. Do not allow self-assigned admin roles or auto-join on an unverified email suffix.
+- **Approval required:** Yes.
 
-### T-005 — AI provider, embedding model, and retrieval store
-- **Status:** Open
-- **Decision:** Use provider/model adapters and workspace-filtered retrieval. Select the first provider only after verifying current quotas, structured-output support, latency, privacy terms, and availability.
+### T-005 — Chat model, embeddings and retrieval
+- **Status:** Proposed
+- **Recommendation:** Evaluate Groq `openai/gpt-oss-120b` as the initial chat/tool-use model; use Cloudflare Workers AI `@cf/baai/bge-small-en-v1.5` for 384-dimensional English embeddings; store vectors in Supabase pgvector and combine them with Postgres full-text search.
+- **Reason:** Groq documents tool use and structured JSON outputs for GPT-OSS; Cloudflare documents BGE-small as 384-dimensional, zero-data-retention and limited to 512 input tokens.
+- **Trade-offs:** Groq free quotas are rate-limited and must be checked for the account. Groq says inference data is not retained by default but reliability/abuse logs may be retained up to 30 days unless ZDR is enabled; retained customer data is located in the US. Use synthetic data until data terms and cross-border requirements are reviewed.
+- **Requirement:** Keep both chat and embedding providers behind interfaces; never let model output call tools without server-side validation, authorization and confirmation.
+- **Approval required:** Yes.
+
+### T-006 — Testing and CI
+- **Status:** Proposed
+- **Recommendation:** Vitest for unit/domain tests, React Testing Library for component tests, Playwright for browser-level flows, and GitHub Actions for CI.
+- **Required tests:** RLS/tenant isolation, role denial, ticket state transitions, AI citation grounding, approval policy, confirmation gates, idempotency and audit immutability.
+- **Approval required:** Yes.
+
+### T-007 — Free-tier and production reliability boundary
+- **Status:** Proposed
+- **Recommendation:** Use Free tiers only for development and a synthetic-data demo. For a service that real customers rely on, budget at least Cloudflare Workers Paid (currently US$5/month minimum) plus Supabase Pro (currently from US$25/month), before model usage, taxes or add-ons.
+- **Reason:** Cloudflare Workers Free has a 10 ms CPU limit per invocation; Supabase Free can pause after inactivity and does not include automatic backups.
+- **Approval required:** Yes.
 
 ## Change record
 
-Add future decisions with an ID, status, date, decision, context, consequences, and owner approval when applicable.
-
 | Date | ID | Change |
 |---|---|---|
-| 2026-12-24 | P-008 | Recorded owner-directed prototype integration onto `integration/m0-foundation` (unmerged). |
-| 2026-12-24 | P-009 | Knowledge base and documents made read-only in the prototype. |
-| 2026-12-24 | P-004 | Consequences extended with demo labelling of alarming copy and sample analytics. |
+| 2026-12-24 | P-008 | Corrected the prototype publication record after verifying PR #1 merged into `main`. |
+| 2026-12-24 | T-001–T-007 | Added proposed architecture choices from the official-documentation review. None are owner-approved. |
+
+## Owner approval record
+
+No technical decision T-001 through T-007 is accepted as of 2026-12-24. Record explicit owner approval here before provider-specific implementation begins.

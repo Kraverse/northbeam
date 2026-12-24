@@ -1,113 +1,125 @@
 # Northbeam — Development Roadmap
 
-**Overall status:** Milestone 0 in progress. Architecture not approved. A frontend UI prototype (mock data) is committed locally on `integration/m0-foundation` (`c400951`) and awaiting GitHub push and owner review. No milestone exit criteria are met.
-**Delivery style:** Short, reviewable iterations. Complete one iteration, verify it, update project state, and stop for owner review before the next major task.
+**Last reviewed:** 2026-12-24  
+**Overall status:** Milestone 0 — foundation and architecture review. The frontend prototype is in GitHub `main`; the architecture recommendation is documented but not yet approved. No milestone exit criteria have been met.
 
-Status labels used below: `[x]` verified, `[~]` implemented in the prototype UI only (mock data, not verified against the milestone's acceptance criteria), `[ ]` not started.
+Status labels:
+- `[x]` completed and verified.
+- `[~]` implemented in UI/prototype only, or partially implemented; not complete against end-to-end acceptance criteria.
+- `[ ]` not started or still pending.
+
+Delivery style: short, reviewable iterations. Complete one bounded iteration, verify it, update project state, and stop for owner review at each major gate.
 
 ## Milestone 0 — Repository and architecture foundation
 
-- [x] Create public GitHub repository with `main` default branch.
-- [x] Add initial project documentation (`e146625`, `f45ae2f` on `origin/main`).
-- [~] Integrate the frontend UI prototype onto `integration/m0-foundation` (owner-directed exception, see `docs/DECISIONS.md` P-008). Committed as `573da91` and `c400951`. **Not pushed. Not merged to `main`.** Blocked: this session has no GitHub write access to the repository (push check refused).
-- [ ] Review product scope and architecture recommendation with owner.
-- [ ] Approve technology decisions and document trade-offs.
-- [ ] Establish local development, environment template, formatting, linting, type checking, tests, and CI approach. (Lint and build run manually; no tests, CI, or formatter configured yet. 25 lint warnings open.)
+- [x] Create public GitHub repository with `main` as default branch.
+- [x] Add product specification, development instructions, architecture baseline, demo-data policy and roadmap.
+- [x] Integrate the frontend prototype into GitHub and merge PR #1 into `main` (2026-12-24; merge commit `26276cf`).
+- [x] Record the current prototype state and distinguish UI-only screens from working features.
+- [~] Complete architecture review recommendation using current official provider documentation; recommendation is recorded in `docs/ARCHITECTURE.md` and T-001–T-007 in `docs/DECISIONS.md`.
+- [ ] Owner approves, rejects or revises the proposed technology choices.
+- [ ] Verify the selected deployment adapter against the existing Next.js routes and configuration.
+- [ ] Establish formatting, lint, type-check, test and CI configuration. (A build and lint were run on the integration worktree before merge; 25 lint warnings remain; no test suite or CI workflow is present.)
+- [ ] Establish reproducible local setup and a safe environment-variable workflow.
 
-**Exit criteria:** An approved architecture and a verified empty application scaffold with reproducible local setup.
+**Exit criteria:** Owner-approved architecture; compatibility path selected; reproducible local setup; quality checks/CI in place; no backend implementation starts before approval.
 
 ## Milestone 1 — Application foundation and identity
 
-- [~] Create the app scaffold and shared design tokens matching the approved Northbeam references. (Prototype scaffold and tokens exist; not yet approved as the foundation.)
-- [ ] Implement workspace, user, and membership data model.
-- [ ] Implement Google sign-in and secure callback/session handling.
-- [ ] Implement workspace onboarding and membership/domain authorization. (Onboarding screens exist visually only.)
-- [ ] Enforce role-based server authorization and tenant isolation.
-- [~] Add synthetic seed data and a persistent demo indicator. Indicator implemented in the UI (`DEMO WORKSPACE · SYNTHETIC DATA · SIMULATED ACTIONS`). Seed data is hard-coded in `src/lib/mock-data.ts`, not a seed pipeline.
-- [ ] Add tests for auth, membership, role denial, and cross-tenant isolation.
+- [~] Next.js App Router scaffold and role-aware UI shell exist.
+- [~] Shared visual tokens and core UI primitives exist.
+- [~] Google login and workspace onboarding screens exist visually only.
+- [ ] Add Supabase migrations for workspaces, profiles, memberships and invitations.
+- [ ] Implement Google OAuth and secure callback/session handling.
+- [ ] Implement workspace owner bootstrap, invitation acceptance and membership lifecycle.
+- [ ] Enforce role permissions and tenant isolation on the server and in database RLS.
+- [~] Synthetic demo fixture data and a persistent demo indicator exist in the prototype; no seed pipeline or persisted store exists.
+- [ ] Add tests for auth, membership, role denial and cross-tenant access.
 
-**Exit criteria:** A user can sign in, enter only an authorized workspace, and see the correct role-specific shell.
+**Exit criteria:** A signed-in user can enter only an authorized workspace and sees the correct role-specific application shell.
 
 ## Milestone 2 — Employee support journeys
 
-- [~] Employee dashboard with real data from synthetic seed records. (Renders mock data; not derived from a store.)
-- [~] Ticket creation with validation and unique ticket IDs. (Form exists; no persistence.)
-- [~] Employee ticket list and ticket detail/status. (Mock data only.)
-- [~] Request submission and status display. (Local state only.)
-- [~] Assistant conversation UI and seeded knowledge retrieval. (Scripted keyword answers; no retrieval.)
-- [ ] Answers with verifiable citations and no-answer fallback.
-- [ ] Tests for ticket and request permissions and end-to-end employee flow.
+- [~] Employee dashboard, ticket list/detail, ticket-create form, request list/detail and request-create form exist with mock data or local state.
+- [~] Assistant conversation UI and scripted keyword responses exist.
+- [ ] Persist ticket creation, updates, comments and request submission in Postgres.
+- [ ] Implement validated ticket IDs and server-side state transitions.
+- [ ] Seed curated knowledge records and chunks through a controlled seed process.
+- [ ] Implement workspace-filtered hybrid retrieval using pgvector and full-text search.
+- [ ] Generate verifiable source citations and an honest no-answer fallback.
+- [ ] Implement employee ticket/request permission checks and end-to-end tests.
 
-**Exit criteria:** Employee can ask a grounded question, create/track a ticket, and submit a request.
+**Exit criteria:** Employee can ask a grounded question, create/track a ticket and submit a request with persisted data.
 
 ## Milestone 3 — AI triage and support intelligence
 
-- [ ] Ticket category and priority suggestions.
-- [ ] Confidence/rationale display with calibrated language. (Mock confidence values are displayed; not calibrated.)
-- [ ] Similar ticket retrieval limited to the current workspace.
-- [ ] Duplicate candidate detection with evidence.
-- [ ] Staff reply suggestions grounded in ticket context/knowledge.
-- [ ] Evaluation dataset and repeatable tests for retrieval/triage behavior.
+- [ ] Suggest ticket category and priority with rationale and calibrated confidence language.
+- [ ] Retrieve similar tickets only from the active workspace.
+- [ ] Surface potential duplicate tickets and incidents with explainable signals.
+- [ ] Generate staff reply suggestions grounded in ticket context and permitted knowledge.
+- [ ] Let staff edit/reject suggestions before sending.
+- [ ] Create labelled synthetic evaluation datasets and repeatable evaluation tests.
+- [ ] Record model, prompt version, latency and usage metadata.
 
-**Exit criteria:** Staff can review helpful AI suggestions while retaining final control.
+**Exit criteria:** Staff can review useful AI suggestions while retaining final control; effectiveness claims are backed by evaluation.
 
 ## Milestone 4 — Safe agentic IT operations
 
-- [ ] Define strict tool schemas and authorization boundary.
-- [ ] Implement mock device status and VPN status checks.
-- [ ] Implement mock password-reset workflow.
+- [ ] Define strict schemas and an allow-list for each tool/action.
+- [ ] Implement mock device-status and VPN-status checks.
+- [ ] Implement mock password-reset request workflow.
 - [ ] Implement mock software access/installation request.
-- [ ] Add explicit confirmation and cancellation UI. (Confirm dialogs exist visually; no server action.)
-- [ ] Add approval gating for restricted actions.
-- [ ] Record action lifecycle in audit events.
-- [ ] Test unauthorized, unconfirmed, duplicate, approved, rejected, and failed actions.
+- [~] Confirmation and approval dialogs exist visually; no backend gate or execution exists.
+- [ ] Enforce permissions and approval policy on the server.
+- [ ] Record proposal, confirmation/cancellation, approval/rejection and execution outcome as audit events.
+- [ ] Add idempotency and tests for unconfirmed, unauthorized, duplicate, approved, rejected and failed actions.
 
-**Exit criteria:** A user can complete a demonstrable simulated IT action with confirmation and full auditability; no real system is mutated.
+**Exit criteria:** A user can complete a fully simulated IT action with confirmation and complete audit history; no real system is mutated.
 
 ## Milestone 5 — IT support operations
 
-- [~] Staff queue, filters, sorting, assignment, and status changes. (Filters render; assignment and status are local state.)
-- [~] Ticket detail with conversation and internal notes. (Display and local state.)
-- [~] Public reply workflow and suggested reply editor. (Visual; no send.)
-- [~] Incident detail, lifecycle, and related-ticket links. (Mock incidents labelled as demo incidents.)
-- [ ] Duplicate review, false-positive handling, and ticket-to-incident linking.
-- [~] Staff dashboard metrics. (Counts are computed from mock records; not persisted.)
-- [ ] Tests for staff permissions, ticket state transitions, and incident links.
+- [~] Staff queue, filters, sorting, dashboard, incident views, ticket detail, reply editor and knowledge-list UI exist.
+- [ ] Persist assignments, internal notes, public replies and valid ticket transitions.
+- [ ] Implement duplicate review, false-positive handling and ticket-to-incident linking.
+- [ ] Implement incident ownership, timeline, status and resolution history.
+- [ ] Derive staff metrics from persisted records.
+- [ ] Add tests for staff permissions, state transitions and incident relationships.
 
-**Exit criteria:** IT staff can process a ticket from intake through resolution and manage related incidents.
+**Exit criteria:** IT staff can process a ticket from intake through resolution and manage related incidents with an auditable record.
 
-## Milestone 6 — Admin, governance, and notifications
+## Milestone 6 — Admin, governance and notifications
 
-- [~] Admin dashboard and workspace people/roles management. (Display only.)
-- [~] Access/software approval queue and request detail. (Approve and reject change local state only.)
-- [~] Approval/rejection with reason and simulated execution state. (Copy says "simulated"; no execution or audit record.)
-- [~] Audit log with filters and resource/actor drill-down. (Mock entries; not written by actions.)
-- [~] Notification center and notification read states. (Display only.)
-- [~] Analytics based on documented calculations and date windows. (Charts use hard-coded sample series, labelled as sample values.)
-- [ ] Tests for approvals, audit immutability/coverage, and admin access.
+- [~] Admin dashboard, people/settings, request/approval views, audit-log view, notifications and analytics screens exist as display/local-state prototype UI.
+- [ ] Implement workspace member and role management.
+- [ ] Persist approval decisions with reasons and enforce separation of requester/approver.
+- [ ] Persist append-only audit events and expose authorized audit queries.
+- [ ] Implement in-app notification records and read state.
+- [ ] Derive analytics from persisted tenant-scoped records with documented calculations and time windows.
+- [ ] Add tests for admin access, approval policy and audit coverage/immutability.
 
-**Exit criteria:** Admin can govern requests and workspace activity with a traceable record.
+**Exit criteria:** Admin can govern workspace access and requests with a traceable audit history and trustworthy metrics.
 
 ## Milestone 7 — MVP hardening and demo
 
 - [ ] Complete responsive and accessibility review of all core journeys.
-- [ ] Run full unit, integration, browser, type, lint, and production build checks.
-- [ ] Security review: tenant isolation, permissions, OAuth, input validation, prompt/tool injection, rate limits, and secret handling.
-- [ ] Seed a coherent synthetic demo workspace and repeatable scenario.
-- [ ] Document setup, environment configuration, deployment, limitations, and demo script.
-- [~] Verify no UI or copy falsely implies live production monitoring or real IT actions. (Alarming mock copy relabelled in the prototype; review still required.)
+- [ ] Pass unit, integration, browser, type, lint and production build checks.
+- [ ] Complete security review: tenant isolation, permissions, OAuth, input validation, prompt/tool injection, rate limits, logging and secrets.
+- [ ] Seed a coherent synthetic demo workspace and repeatable demonstration scenario.
+- [ ] Document setup, environment, migration, deployment, limitations and demo script.
+- [~] Demo labels and sample-data copy are present, but a final end-to-end review remains.
+- [ ] Deploy the full-stack app to the approved host; do not use GitHub Pages as the application runtime.
 
-**Exit criteria:** A reproducible, testable demo of the core end-to-end MVP.
+**Exit criteria:** A reproducible, secure, tested end-to-end MVP demo with documented limitations.
 
 ## Deferred / post-MVP
 
-- Full document upload and document management UI. (Removed from the prototype's MVP screens in `c400951`; knowledge records are read-only.)
-- Real enterprise directory/device/MDM/identity integrations.
+- Full upload/document-management UI and broad document ingestion workflow.
+- Real enterprise directory, endpoint, MDM, identity-provider and software deployment integrations.
 - Advanced workflow builder and custom policy engine.
 - Billing and subscription management.
-- Native mobile apps.
-- Advanced analytics, model fine-tuning, and multi-provider enterprise controls.
+- Native mobile applications.
+- Advanced analytics, fine-tuning and enterprise multi-provider controls.
 
-## Iteration protocol
+## Current next task
 
-Every iteration must have a bounded objective, acceptance criteria, focused tests, a reviewed diff, a commit, and an updated `docs/PROJECT_STATE.md`. Do not start the next milestone automatically.
+**Owner review of the architecture recommendation.** Review `docs/ARCHITECTURE.md` and T-001 through T-007 in `docs/DECISIONS.md`. Approve or revise the decisions explicitly. Do not start Milestone 1 or add provider-specific code until that approval is recorded.
