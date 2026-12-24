@@ -160,3 +160,26 @@ Acceptance criteria:
 ## Handoff instructions for the next AI session
 
 Read `CLAUDE.md`, this file, `docs/ROADMAP.md`, `docs/PRODUCT_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, and `docs/DEMO_DATA.md`. Inspect `git status`, `git log -1`, and `git ls-remote origin` before any action. Note that P-008 records an owner-directed exception that allowed the prototype onto this branch before architecture approval; it does not approve the architecture. Continue only with the exact next task above. Do not ask the owner to repeat information already documented here.
+
+---
+
+## Latest verified GitHub publication update — 24 December 2026
+
+This section supersedes any earlier local-only / push-blocked status recorded below.
+
+- **Published branch:** `integration/m0-foundation`
+- **Published branch commit:** `76e959579d918d51722d9a3df197d50e2d508999`
+- **Published branch base:** GitHub `main` at `f45ae2f1461d808823adc206333c1a82b049db49`
+- **GitHub repository:** https://github.com/Kraverse/northbeam
+- **Branch URL:** https://github.com/Kraverse/northbeam/tree/integration/m0-foundation
+- **Main branch:** not modified or merged. All application work remains isolated on the integration branch.
+- **Temporary transfer branch:** `transfer/import-m0-foundation` was used only to stage the verified archive for GitHub Actions; the import workflow removes it after successful publication.
+- **Transfer method:** The verified local Git bundle snapshot was reconstructed in GitHub Actions, checked against its archive SHA-256, copied onto a checkout of the exact `main` base, committed, pushed, and remotely verified. This publishes the complete file snapshot; it does not preserve Claude's four local feature commits as separate commits in the remote history.
+- **Application state:** Frontend prototype and demo-scope corrections are present in the published integration snapshot. There is no backend, production authentication, real AI integration, or live IT-system integration yet.
+- **Build/lint evidence:** Claude reported `npm run build` passed with 29 static pages and `npx eslint src` passed with 0 errors and 25 unused-import/variable warnings after the UI changes. These results were not independently rerun in this GitHub publication session.
+- **Tests:** No automated test suite exists yet; no test results are claimed.
+- **Remaining quality work:** Review the 25 lint warnings, resolve the ESLint peer-dependency warning, assess the `export const instant = false` workaround and replace it with correct Suspense boundaries if appropriate, and perform a fresh visual/accessibility review.
+
+### Next task
+
+Review the published branch and complete the architecture recommendation before adding backend features. Keep the technology stack marked **proposed** until the owner approves it. Do not merge to `main` or begin M2-a automatically. The next development session must read `CLAUDE.md` and this file first.
