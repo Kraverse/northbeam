@@ -4,90 +4,182 @@
 
 ## Current status
 
-- **Overall phase:** Foundation / architecture review
-- **Current milestone:** Milestone 0 — Repository and architecture foundation
-- **Current iteration:** 0 — Documentation foundation committed
-- **Application implementation:** Not started
-- **UI implementation status:** Seven screens exist as visual design references from the planning conversation; they are not verified application functionality.
-- **Repository:** `Kraverse/northbeam`
-- **Default branch:** `main`
-- **Visibility:** Public
-- **Foundation documentation commit:** `e146625dd19ffaf59856c23c507c23f9ebd9b3e7`
-- **Current HEAD:** Always inspect `git log -1` / GitHub branch metadata at session start; do not assume this file's commit hash is the current HEAD.
+- **Overall phase:** Milestone 0 — Repository and architecture foundation. Architecture is **not approved**.
+- **Current milestone:** Milestone 0 (GitHub numbering, see `docs/ROADMAP.md`).
+- **Current iteration:** Owner-directed integration of the frontend prototype onto GitHub (not a numbered milestone iteration). Status: **implemented locally, committed, not pushed, not merged** (push refused: no GitHub write access for this session — see Blockers).
+- **Application implementation:** A frontend UI prototype exists with **mock data only**. It has no backend, no authentication, no database, no real AI, and no working simulated-action adapters. It is UI-only and is not verified against any milestone's acceptance criteria.
+- **Repository:** `Kraverse/northbeam` (public). Default branch `main`.
+- **Owner directive that governs this state:** GitHub is the single source of truth. Do not force-push, reset, or delete. Do not merge into `main` until the owner reviews.
+
+## Git state (verified 2026-12-24)
+
+| Ref | Commit | Notes |
+|---|---|---|
+| `origin/main` (GitHub) | `f45ae2f` | Docs only. Ancestors: `e146625` (foundation docs), `ae58050`. No application code. No `.gitignore`. |
+| `integration/m0-foundation` (local worktree `/home/claude/northbeam-integration`) | `c400951` | Latest code commit: knowledge base read-only + demo labelling. Previous: `573da91` (prototype transfer). Based on `f45ae2f`. |
+| `integration/m0-foundation` on GitHub | **not pushed** | `git ls-remote` shows only `main` at `f45ae2f`. |
+| `iter/m0-foundation` (local repo `/home/claude/app`) | `8339430` | Original local prototype history. Unrelated to GitHub `main` (no merge base). Preserved, not modified in this integration. |
+| `main` (local repo) | `9b3768d` | Create Next App scaffold. Unrelated to GitHub `main`. |
+
+- **Local vs remote sync:** Not synced. The GitHub branch does not exist yet. The local integration branch is one commit of prototype plus one commit of changes ahead of `origin/main`, and the docs commit that contains this file is on top of `c400951`. Run `git log -1` for the handoff commit hash; this file cannot contain its own commit hash.
+- **History relationship:** The local prototype history and GitHub history are unrelated. No merge or rebase between them was performed. Local docs were ported selectively (see below), not replaced wholesale.
 
 ## Verified completed work
 
-- [x] Public GitHub repository exists.
-- [x] Default branch is `main`.
-- [x] `README.md` created.
-- [x] `CLAUDE.md` created with short-iteration and account-handoff rules.
-- [x] `docs/PRODUCT_SPEC.md` created.
-- [x] `docs/ARCHITECTURE.md` created (evaluation baseline; stack not approved).
-- [x] `docs/ROADMAP.md` created.
-- [x] `docs/PROJECT_STATE.md` created.
-- [x] `docs/DECISIONS.md` created.
-- [x] `docs/DEMO_DATA.md` created.
-- [x] GitHub tree and key handoff files verified after push.
+Code (in `integration/m0-foundation`, implemented, UI-only, mock data):
+
+- [x] Next.js App Router prototype for three roles: Employee, IT Support Staff, Company Admin. Routes under `src/app/` (`employee/`, `staff/`, `admin/`, `login/`, `onboarding/`).
+- [x] Seven-screen design direction preserved: shell, sidebar navigation per role, dashboards, ticket list and detail, requests, analytics charts, admin approvals.
+- [x] Persistent demo indicator `DEMO WORKSPACE · SYNTHETIC DATA · SIMULATED ACTIONS` rendered by `AppShell` on every role area, with tooltip explaining it is a demonstration (`src/components/shell/demo-banner.tsx`). Implemented as UI only; there is no workspace-level flag in data.
+- [x] Knowledge base and admin documents screens are **read-only**. Upload, re-index and delete dialogs were removed (`src/components/knowledge/documents-panel.tsx`, export `KnowledgeRecordsList`). Records shown are seeded demo records.
+- [x] Alarming or measured-sounding copy relabelled as demo or simulated: TCK-2181 subject and description, INC-048 title and summary, staff critical banner, admin approval toast ("Approved (simulated)…"), analytics and dashboard eval values labelled as sample values, not measured results.
+- [x] Synthetic data only: `src/lib/mock-data.ts` (fictional people, tickets, incidents, requests, documents, metrics, audit logs). Relative times pinned to `DEMO_NOW` in `src/lib/utils.ts`.
+
+UI-only or not functional (do not treat as complete):
+
+- Ticket creation, request creation, approvals, the AI assistant, and the staff reply/draft flow are **visual and local-state only**. They do not persist and do not call any backend. The assistant (`src/lib/assistant-data.ts`) is scripted keyword matching, **not retrieval**, and its citations are not verified against any source.
+- Confirm and approve actions update local component state only. No audit record is written. No real or simulated adapter is executed.
+- Analytics charts are driven by hard-coded mock series, not derived from records.
+- Notifications, people management, workflows, and audit logs are display-only.
+- Sign-in and onboarding screens are visual. There is no Google OAuth, no session, no membership check, and no tenant isolation.
+
+Not started:
+
 - [ ] Owner review of product scope and architecture recommendation.
-- [ ] Approved technology architecture.
-- [ ] Application scaffold.
-- [ ] Authentication, database, AI, and UI implementation.
+- [ ] Approved technology architecture (T-001 through T-005 remain Proposed or Open).
+- [ ] Backend, database, auth, tenant isolation, AI provider, retrieval, simulated adapters, audit log.
+- [ ] Automated tests (none exist). No test framework is installed.
+- [ ] CI, formatting configuration, environment loading.
 
-## Product decisions already established
+## Files created or materially changed in this integration
 
-- Product name: **Northbeam**.
-- Product: agentic AI IT Helpdesk.
-- Primary roles: Employee, IT Support Staff, Company Admin.
-- Initial MVP includes tickets, AI assistance with citations, AI triage/reply suggestions, duplicate/incident detection, simulated IT actions, approvals, audit trail, notifications, and admin/staff dashboards.
-- Initial knowledge should be seeded. Full document upload and document-management UI are deferred.
-- All initial company, user, ticket, incident, message, activity, and metric data is synthetic.
-- State-changing IT operations are mock-only and require explicit confirmation plus authorization/approval checks.
-- Favor free-tier-first tools, but verify current quotas and limitations; do not assume unlimited availability.
-- Work in short iterations. GitHub documentation—not chat history—is the handoff mechanism.
+Prototype transfer (`573da91`): the prototype `src/`, `public/`, `package.json`, `package-lock.json`, `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`, `.gitignore` (with `!.env.example`), `AGENTS.md`, `.env.example`. 86 files, roughly 14,900 insertions.
 
-## Files currently in the repository
+Product fixes (`c400951`): `src/components/knowledge/documents-panel.tsx`, `src/components/shell/demo-banner.tsx` (new), `src/components/shell/app-shell.tsx`, `src/app/staff/knowledge-base/page.tsx`, `src/app/admin/documents/page.tsx`, `src/lib/mock-data.ts`, `src/app/admin/analytics/page.tsx`, `src/app/admin/dashboard/page.tsx`, `src/app/admin/requests/page.tsx`, `src/app/staff/dashboard/page.tsx`.
 
-- `README.md`
-- `CLAUDE.md`
-- `docs/PRODUCT_SPEC.md`
-- `docs/ARCHITECTURE.md`
-- `docs/ROADMAP.md`
-- `docs/PROJECT_STATE.md`
-- `docs/DECISIONS.md`
-- `docs/DEMO_DATA.md`
+Documentation (this handoff commit): `docs/PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/DEMO_DATA.md`, `docs/ARCHITECTURE.md`.
+
+Unchanged GitHub documents: `README.md`, `CLAUDE.md`, `docs/PRODUCT_SPEC.md`. Not overwritten.
 
 ## Verification record
 
-- Repository metadata inspected through GitHub: public repository, `main` default branch, write permission available.
-- The initial repository was empty before documentation setup.
-- The README bootstrap commit and documentation foundation commit were pushed to `main`.
-- The root listing and all six files in `docs/` were verified on `main`; `CLAUDE.md`, `docs/PROJECT_STATE.md`, and `docs/PRODUCT_SPEC.md` were fetched successfully.
-- No application code or test suite exists yet.
-- No application tests, type checks, lint checks, or build checks have been run.
+Commands run in `/home/claude/northbeam-integration`, Node dependencies installed with `npm ci` (456 packages, exit 0):
 
-## Blockers / pending owner decisions
+| Check | Command | Result |
+|---|---|---|
+| Install | `npm ci` | Exit 0. `ERESOLVE` peer-dependency warning from `eslint-plugin-import` expecting an older ESLint than the installed 10.17.0. Accepted by npm override; not resolved. |
+| Build (after prototype transfer) | `npm run build` | Exit 0. Compiled in 6.9 s; TypeScript 4.9 s; 29 of 29 static pages. |
+| Lint (after prototype transfer) | `npx eslint src` | Exit 0. 0 errors, 25 warnings. |
+| Build (after `c400951`) | `npm run build` | Exit 0. Same routes; 0 build errors. |
+| Lint (after `c400951`) | `npx eslint src` | Exit 0. 0 errors, **25 warnings** (unchanged count, none in new code). |
+| Secret scan (staged diff) | pattern search for `AIza`, `sk-`, `gsk_`, `eyJhbGciOi`, `PRIVATE KEY`, `service_role` | No matches (for both commits). |
+| Env ignore check | `git add --dry-run` on `.env.example`; `.env`, `.env.local` ignored | Passed. `.env.example` stageable; real env files ignored. |
+| Tests | none exist | Not run. No test framework installed. |
+| Type check | run as part of `npm run build` | Passed (see build). No separate `tsc --noEmit` run. |
 
-- Owner review of the product specification and scope.
-- Owner approval of the recommended technology architecture.
-- Confirm the Google OAuth onboarding/domain policy and initial workspace creation experience.
-- Original seven UI screenshots are in the planning conversation, not committed as repository assets. Provide them to the coding agent or add approved reference images if it needs visual inspection.
+Lint warnings (25, all `@typescript-eslint/no-unused-vars`, all unused imports or variables, no logic):
+
+- `src/app/admin/requests/page.tsx` — `cn`
+- `src/app/admin/workflows/page.tsx` — `Label`, `Select`, `SelectContent`, `SelectItem`, `SelectTrigger`, `SelectValue`
+- `src/app/employee/assistant/page.tsx` — `Badge`
+- `src/app/employee/requests/[id]/page.tsx` — `PageHeader`
+- `src/app/employee/tickets/[id]/page.tsx` — `PageHeader`, `Separator`
+- `src/app/staff/incidents/page.tsx` — `Select`, `SelectContent`, `SelectItem`, `SelectTrigger`, `SelectValue`
+- `src/app/staff/tickets/page.tsx` — `Link`, `Badge`, `statusLabel`, `statusVariant`, `priorityVariant`, `timeAgo`
+- `src/components/shell/app-shell.tsx` — `navConfig`
+- `src/components/tickets/ticket-row.tsx` — `priorityVariant`, `cn`
+
+Not run: browser or visual screenshot checks on the final commit (the earlier screenshot run was before `c400951`). No responsive or accessibility audit.
+
+## Known bugs, risks, and workarounds
+
+- **`export const instant = false` in `src/app/layout.tsx`.** Workaround for a Next.js 16 prerender issue with client hooks (`usePathname`, `useParams`). `instant` is a real route-segment config that requires `cacheComponents`. `false` opts out of validation, so it hides the underlying problem rather than fixing it. Remove only after the Suspense boundaries are verified.
+- **Suspense wrappers.** Detail pages wrap their content in `Suspense` because of the prerender issue above.
+- **Fonts.** `next/font/google` was removed because Google Fonts is blocked in the build sandbox. The UI uses a system font stack. Re-add a font only with a decision recorded.
+- **Time pinning.** Relative times use `DEMO_NOW` (2026-12-22T12:00:00Z), not the wall clock, so prerender is stable. Demo data will look stale against the real current date. This is intentional for the demo.
+- **Mobile layout.** Grid and flex children use `min-width: 0` globally to prevent overflow. Verified by screenshot at phone width before `c400951` only.
+- **Unused code.** 25 lint warnings (listed above). `zustand`, `date-fns`, and `tw-animate-css` are listed in `package.json` but are unused or removed from CSS.
+- **Analytics.** Not a measured evaluation. Labelled as sample values. Do not describe them as accuracy or faithfulness.
+- **Assistant.** Scripted, not retrieval. Do not present its citations as grounded.
+- **Approvals and actions.** Local state only. Do not describe as provisioning, executed or changed. Simulated labelling is copy only; there is no audit record.
+- **`.env.example` names are planned, not in use.** The file lists planned names (see below) with placeholder values. No code reads them yet.
+- **Unresolved peer dependency warning** (`eslint-plugin-import` vs ESLint 10). Needs resolution before CI.
+- **Local docs not fully ported.** The local draft's FastAPI API outline was not ported because it assumes a stack that has not been approved. The local draft's stack assertions were not treated as decisions.
+- **Demo IDs.** Records such as `INC-048` and `TCK-2184` are internal demo IDs. They reference no real system.
+
+## Blockers
+
+1. **GitHub push access (current blocker, verified 2026-12-24).** Attaching `Kraverse/northbeam` to the session returned `push_check: refused`: this session has no GitHub write access to the repository. An organisation admin must install the Claude GitHub App (https://github.com/apps/claude/installations/select_target), or the owner must reconnect GitHub at https://claude.ai/customize/connectors?auth_start=github&auth_start_force=1. Browser device sign-in with `gh` is refused from this session (HTTP 403, sessions bound to configured repositories). `GH_TOKEN` and `GITHUB_TOKEN` in the environment are rejected as invalid. Anonymous read works. Until write access is granted, `integration/m0-foundation` exists only locally. No token may be pasted into chat or written to a file.
+2. **Owner review of the prototype.** Merge to `main` is not approved and must not happen without review.
+3. **Owner approval of the architecture recommendation** (see `docs/ARCHITECTURE.md` §9). This gates backend, auth, database, AI, and simulated adapters.
+4. **Confirm Google OAuth onboarding and domain policy** (T-004).
+5. **Original seven UI screenshots** are in the planning conversation, not in the repository. Add approved reference images if visual regression checks are needed.
+
+## Environment variable names (planned; no values; none are read by code yet)
+
+- `NEXT_PUBLIC_SUPABASE_URL` — planned, browser-safe.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — planned, browser-safe, rate limited by RLS.
+- `SUPABASE_SERVICE_ROLE_KEY` — planned, **server only**. Never expose via `NEXT_PUBLIC_*` or to the browser.
+- `GEMINI_API_KEY` — planned, server only.
+- `GROQ_API_KEY` — planned, server only.
+- `DEMO_MODE` — planned flag, value `true`.
+
+The provider names above are candidates from the prototype's planning notes. They are **not approved** (T-002, T-005 are Open).
 
 ## Exact next task
 
-**Complete Milestone 0, Iteration 1: Architecture review.**
+Two steps, in this order. Stop after step 2 for review. **Do not start M2-a.**
 
-Ask the coding agent to:
-1. Read `CLAUDE.md` and every file in `docs/`.
-2. Inspect the repository and confirm no application implementation exists.
-3. Compare realistic free-tier-first stack options using current official vendor documentation.
-4. Recommend the web framework, database, auth/OAuth approach, LLM adapter/model, embeddings/retrieval, hosting, and testing stack.
-5. Describe tenant boundaries, core schema, AI retrieval flow, and mock action/approval flow.
-6. Identify quotas, security/privacy trade-offs, and possible paid upgrade triggers.
-7. Update `docs/ARCHITECTURE.md` and `docs/DECISIONS.md` with a clearly marked recommendation, but do not mark decisions approved.
-8. Present the recommendation and stop for owner review.
+**Step 1 — Complete GitHub publication (owner action, then verification).**
+1. Restore GitHub write access for this repository (Blockers, item 1). An organisation admin installs the Claude GitHub App, or the owner reconnects GitHub. Do not use a pasted token.
+2. Push: `git push -u origin integration/m0-foundation` from `/home/claude/northbeam-integration` (no force, no merge into `main`). If `gh` is used, unset `GH_TOKEN` and `GITHUB_TOKEN` for that command.
+3. Verify: `git ls-remote origin integration/m0-foundation` returns the same SHA as `git rev-parse HEAD`.
+4. Fallback if write access is not granted: the owner pushes from a machine they control, using a git bundle of the branch (`git bundle create integration-m0-foundation.bundle integration/m0-foundation`, then `git bundle verify`).
 
-**Do not scaffold the application or implement product features in this next task.**
+Acceptance criteria:
+- The GitHub branch `integration/m0-foundation` exists and its head matches local HEAD.
+- `main` on GitHub is still `f45ae2f`.
+- No force push, no reset, no merge.
+
+**Step 2 — Owner review of the prototype, then Milestone 0, Iteration 1: Architecture review.**
+Do this as the earlier next task directed, using the prototype's current state as input:
+1. Read `CLAUDE.md`, `docs/PRODUCT_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/DEMO_DATA.md`.
+2. Compare realistic free-tier stack options using current official vendor documentation (quotas, data policies, regions, limitations).
+3. Recommend framework, database, OAuth approach, LLM adapter/model, embeddings/retrieval, hosting, testing stack. Do not mark anything approved.
+4. Describe tenant boundaries, core schema, AI retrieval flow, and mock action/approval flow.
+5. Identify quotas, security/privacy trade-offs, and possible paid upgrade triggers.
+6. Update `docs/ARCHITECTURE.md` and `docs/DECISIONS.md` with a clearly marked recommendation.
+7. Present to the owner and stop.
+
+Acceptance criteria:
+- Every recommendation cites an official vendor page checked on the date it was checked.
+- `docs/DECISIONS.md` marks each choice Proposed, not Accepted, unless the owner has approved it in writing.
+- No application feature code, no backend scaffold, no auth or database code.
+- `docs/PROJECT_STATE.md` and `docs/ROADMAP.md` updated in the same commit.
 
 ## Handoff instructions for the next AI session
 
-Read `CLAUDE.md`, this file, `docs/ROADMAP.md`, `docs/PRODUCT_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, and `docs/DEMO_DATA.md`. Inspect the actual branch, Git status, tree, and latest commit. Then summarize the state and continue only with the exact next task above. Do not ask the owner to repeat information already documented.
+Read `CLAUDE.md`, this file, `docs/ROADMAP.md`, `docs/PRODUCT_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, and `docs/DEMO_DATA.md`. Inspect `git status`, `git log -1`, and `git ls-remote origin` before any action. Note that P-008 records an owner-directed exception that allowed the prototype onto this branch before architecture approval; it does not approve the architecture. Continue only with the exact next task above. Do not ask the owner to repeat information already documented here.
+
+---
+
+## Latest verified GitHub publication update — 24 December 2026
+
+This section supersedes any earlier local-only / push-blocked status recorded below.
+
+- **Published branch:** `integration/m0-foundation`
+- **Published branch commit:** `76e959579d918d51722d9a3df197d50e2d508999`
+- **Published branch base:** GitHub `main` at `f45ae2f1461d808823adc206333c1a82b049db49`
+- **GitHub repository:** https://github.com/Kraverse/northbeam
+- **Branch URL:** https://github.com/Kraverse/northbeam/tree/integration/m0-foundation
+- **Main branch:** not modified or merged. All application work remains isolated on the integration branch.
+- **Temporary transfer branch:** `transfer/import-m0-foundation` was used only to stage the verified archive for GitHub Actions; the import workflow removes it after successful publication.
+- **Transfer method:** The verified local Git bundle snapshot was reconstructed in GitHub Actions, checked against its archive SHA-256, copied onto a checkout of the exact `main` base, committed, pushed, and remotely verified. This publishes the complete file snapshot; it does not preserve Claude's four local feature commits as separate commits in the remote history.
+- **Application state:** Frontend prototype and demo-scope corrections are present in the published integration snapshot. There is no backend, production authentication, real AI integration, or live IT-system integration yet.
+- **Build/lint evidence:** Claude reported `npm run build` passed with 29 static pages and `npx eslint src` passed with 0 errors and 25 unused-import/variable warnings after the UI changes. These results were not independently rerun in this GitHub publication session.
+- **Tests:** No automated test suite exists yet; no test results are claimed.
+- **Remaining quality work:** Review the 25 lint warnings, resolve the ESLint peer-dependency warning, assess the `export const instant = false` workaround and replace it with correct Suspense boundaries if appropriate, and perform a fresh visual/accessibility review.
+
+### Next task
+
+Review the published branch and complete the architecture recommendation before adding backend features. Keep the technology stack marked **proposed** until the owner approves it. Do not merge to `main` or begin M2-a automatically. The next development session must read `CLAUDE.md` and this file first.

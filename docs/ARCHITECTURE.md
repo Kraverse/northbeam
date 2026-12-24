@@ -124,3 +124,45 @@ Before feature development, the agent must present:
 - A short record of decisions requiring owner approval.
 
 Do not begin application feature coding until the owner approves the architecture recommendation.
+
+> **Note (2026-12-24):** The owner directed the frontend prototype to be integrated onto `integration/m0-foundation` before this approval. That is recorded as P-008 in `docs/DECISIONS.md`. It does not approve any architecture. Sections 10 and 11 describe the prototype as it exists, and the candidate data model. Neither is approved.
+
+## 10. Prototype frontend structure (as integrated, not approved)
+
+```
+src/
+  app/            Routes: login, onboarding, employee/, staff/, admin/ (layouts per role)
+  components/
+    ui/           Primitives (button, dialog, select, …), hand-written shadcn-style
+    shell/        App shell, topbar, sidebar, role switcher, demo banner
+    charts/       Recharts wrappers
+    tickets/, requests/, knowledge/, auth/   Feature components
+  lib/
+    mock-data.ts  All synthetic demo records (single source for the mock layer)
+    assistant-data.ts  Scripted assistant answers (mock, not retrieval)
+    nav-config.ts Navigation per role
+    utils.ts      Helpers. DEMO_NOW pins relative times for the demo
+```
+
+Mock modules are the seam for later API work: each screen reads from `lib/`, so swapping a module for a fetch layer should not change component code. Server-to-client boundaries: pass plain data such as a role string, not functions or icon components, across them.
+
+Known prototype workaround: `export const instant = false` in `src/app/layout.tsx`. See `docs/PROJECT_STATE.md`.
+
+## 11. Candidate data model (not approved)
+
+Proposed only. It assumes a Postgres-style database with row-level tenant policies. The database choice is T-003 (Open).
+
+- `tenants`, `memberships` (user, tenant, role, status — the authorisation source of truth), `invitations` (token hash, bound email, expiry)
+- `profiles` (linked to the auth user)
+- `tickets`, `ticket_comments` (internal flag), `ticket_events` (append-only), `categories`, `priorities`
+- `ai_suggestions` (proposals with confidence, model, prompt version, accepted/edited/rejected)
+- `knowledge_documents`, `knowledge_chunks` (seeded; full-text and vector indexes)
+- `conversations`, `messages`, `citations`
+- `requests`, `request_steps`, `approval_rules`, `approvals`, `catalogue_items` (allow-listed), `executions`
+- `incidents`, `incident_tickets`
+- `notifications`
+- `audit_logs` (append-only; update and delete blocked)
+- `ai_usage` (model, tokens, latency, estimated cost, feature)
+- `eval_datasets`, `eval_cases`, `eval_runs`, `eval_results`
+
+Not ported: an earlier local draft's FastAPI-specific API outline. It assumed a backend framework that has not been approved. An API surface should be drafted after T-002 and T-003 are decided.
