@@ -8,16 +8,16 @@
 
 | Area | Recommendation | Decision status |
 |---|---|---|
-| Application shape | TypeScript modular monolith; keep the existing Next.js App Router UI | Proposed |
+| Application shape | TypeScript modular monolith; keep the existing Next.js App Router UI | Accepted (T-001/T-002) |
 | Hosting | Cloudflare Workers; OpenNext is the leading adapter candidate after the compatibility spike, pending runtime proof | Accepted target; adapter gate open |
-| Database | Supabase-managed PostgreSQL, primary region Mumbai (`ap-south-1`) | Proposed |
-| Authentication | Supabase Auth with Google OAuth; invite-first workspace membership | Proposed |
-| Tenant security | PostgreSQL Row Level Security (RLS), server-side role checks, and tenant-isolation tests | Proposed |
-| Retrieval | Supabase Postgres + `pgvector` + PostgreSQL full-text search | Proposed |
-| Embeddings | Cloudflare Workers AI `@cf/baai/bge-small-en-v1.5` (384 dimensions) | Proposed |
-| Chat / tool proposal model | Groq `openai/gpt-oss-120b` as the first evaluation candidate, behind a provider adapter | Proposed |
+| Database | Supabase-managed PostgreSQL, primary region Mumbai (`ap-south-1`) | Accepted; provisioning gate remains (T-003) |
+| Authentication | Supabase Auth with Google OAuth; invite-first workspace membership | Accepted (T-004) |
+| Tenant security | PostgreSQL Row Level Security (RLS), server-side role checks, and tenant-isolation tests | Accepted (T-003/T-004) |
+| Retrieval | Supabase Postgres + `pgvector` + PostgreSQL full-text search | Accepted approach (T-003/T-005) |
+| Embeddings | Cloudflare Workers AI `@cf/baai/bge-small-en-v1.5` (384 dimensions) | Accepted evaluation candidate (T-005) |
+| Chat / tool proposal model | Groq `openai/gpt-oss-120b` as the first evaluation candidate, behind a provider adapter | Accepted evaluation candidate (T-005) |
 | IT actions | Allow-listed deterministic mock adapters only; no real account/device mutations | Accepted product constraint; implementation not started |
-| Tests / CI | Vitest, React Testing Library, Playwright, GitHub Actions | Proposed |
+| Tests / CI | Vitest, React Testing Library, Playwright, GitHub Actions | Accepted (T-006) |
 | File management | Seed knowledge records in MVP; defer upload/document-management UI | Accepted product constraint |
 
 **Why this combination:** Supabase provides Postgres, Google social authentication, RLS and pgvector in one managed service. Cloudflare Workers can run server-side application code and offers a low entry cost. Groq already exposes a tool-capable GPT-OSS model with JSON-schema output. Cloudflare's BGE-small model is small, English-oriented, 384-dimensional and documented as zero-data-retention. Keeping each external service behind an adapter avoids hard-coding one AI vendor into the product.
