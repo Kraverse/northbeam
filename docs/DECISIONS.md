@@ -92,6 +92,13 @@ This file records accepted and proposed product/technical decisions. Update it w
 - **Status:** Open
 - **Decision:** Use provider/model adapters and workspace-filtered retrieval. Select the first provider only after verifying current quotas, structured-output support, latency, privacy terms, and availability.
 
+### T-006 — Cloudflare deployment adapter
+- **Status:** Proposed
+- **Decision:** Keep Next.js 16 unchanged and evaluate OpenNext for Cloudflare Workers as the leading adapter candidate. Do not migrate to vinext at this stage.
+- **Evidence:** PR #4 compatibility workflow (2026-12-25): OpenNext 1.21.2 completed a Worker bundle build; its build warned that Cache Components are not fully supported on Cloudflare. vinext reported 90% compatibility with partial support for Turbopack loader rules and Cache Components.
+- **Reason:** OpenNext successfully builds the current app without replacing its framework, while vinext's reported partial areas overlap with current configuration. Neither static scan nor bundle build proves production runtime compatibility.
+- **Consequences:** No adapter packages or Cloudflare resources are adopted yet. A non-production runtime proof-of-concept must test Cache Components, Partial Prefetching, request-time rendering, middleware, assets, and the existing Suspense workaround. Owner approval is required before deployment configuration or provisioning.
+
 ## Change record
 
 Add future decisions with an ID, status, date, decision, context, consequences, and owner approval when applicable.
@@ -101,3 +108,4 @@ Add future decisions with an ID, status, date, decision, context, consequences, 
 | 2026-12-24 | P-008 | Recorded owner-directed prototype integration onto `integration/m0-foundation` (unmerged). |
 | 2026-12-24 | P-009 | Knowledge base and documents made read-only in the prototype. |
 | 2026-12-24 | P-004 | Consequences extended with demo labelling of alarming copy and sample analytics. |
+| 2026-12-25 | T-006 | Recorded OpenNext as the proposed Cloudflare adapter candidate after PR #4 compatibility checks; no production decision or migration. |
