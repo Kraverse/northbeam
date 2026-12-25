@@ -213,7 +213,7 @@ Complete the architecture recommendation and owner review before backend or prov
 ## Latest verified status — 25 December 2026 (supersedes conflicting legacy sections above)
 
 - **Main branch latest documentation commit:** `439eecb6d6e52b944804741b2f62a013e6cc97df` (PR #5).
-- **Architecture approval:** the owner explicitly approved T-001 through T-007 on 2026-12-24 in response to the architecture proposal ("ok lets continue with these"). The approval authorizes implementation planning and compatibility work, not paid upgrades, provider provisioning, secrets or production deployment. See the owner approval record in `docs/DECISIONS.md` on the architecture review branch.
+- **Architecture approval:** the owner explicitly approved T-001 through T-007 on 2026-12-24 in response to the architecture proposal ("ok lets continue with these"). The approval authorizes implementation planning and compatibility work, not paid upgrades, provider provisioning, secrets or production deployment. See the owner approval record in `docs/DECISIONS.md`.
 - **PR #3:** merged; CI typecheck, ESLint and production build passed.
 - **PR #4:** merged; OpenNext 1.21.2 produced a Worker bundle for Next.js 16.5.3 and 29 routes; it warned Cache Components are not fully supported on Cloudflare. vinext scan reported 90% compatible (8 supported, 2 partial) with Turbopack loader rules and Cache Components flagged partial.
 - **PR #5:** merged; this document and roadmap record the compatibility findings. CI typecheck, ESLint and production build passed on the PR and on the merge commit.
