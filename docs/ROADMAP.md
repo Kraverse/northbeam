@@ -1,6 +1,6 @@
 # Northbeam — Development Roadmap
 
-**Overall status (2026-12-25):** Milestone 0 remains in progress; architecture is not approved. The frontend prototype is on `main`. PR #3 established passing typecheck/lint/build CI; PR #4 merged passing OpenNext build and vinext compatibility checks. No backend, auth, database, or live AI integration exists. No milestone exit criteria are met.
+**Overall status (2026-12-25):** Milestone 0 remains in progress. The owner approved architecture decisions T-001 through T-007 on 2026-12-24, subject to explicit compatibility, provisioning, data and cost gates. PR #3 CI and PR #4 adapter compatibility checks are merged and passing; OpenNext still needs a runtime proof-of-concept because of its Cache Components warning. No backend, auth, database, or live AI integration exists.
 **Delivery style:** Short, reviewable iterations. Complete one iteration, verify it, update project state, and stop for owner review before the next major task.
 
 Status labels used below: `[x]` verified, `[~]` implemented in the prototype UI only (mock data, not verified against the milestone's acceptance criteria), `[ ]` not started.
@@ -12,8 +12,12 @@ Status labels used below: `[x]` verified, `[~]` implemented in the prototype UI 
 - [x] Publish the frontend prototype to the GitHub default branch through the repository's owner-directed integration work; the UI remains a mock-data prototype, not a completed product.
 - [x] Add GitHub Actions baseline CI (PR #3): clean install, TypeScript, ESLint, and production build all passed.
 - [x] Run Cloudflare adapter compatibility spike (PR #4): OpenNext Worker bundle build passed with a Cache Components support warning; vinext scan reported 90% compatibility with two partial areas. Findings and a Proposed recommendation are recorded in `docs/ARCHITECTURE.md` and `docs/DECISIONS.md`.
-- [ ] Complete architecture recommendation and owner approval. Hosting, database, auth, AI, embeddings, and retrieval choices remain Proposed/Open.
-- [ ] Add unit/component/integration/browser tests after the test stack and architecture are approved. No test framework is currently installed.
+- [x] Complete architecture recommendation and owner approval: T-001 through T-007 accepted on 2026-12-24; see `docs/DECISIONS.md`.
+- [x] Establish baseline GitHub Actions CI for typecheck, lint and production build (PR #3).
+- [x] Run adapter compatibility spike (PR #4): OpenNext build passed with Cache Components warning; vinext scan 90% compatible with two partial areas. OpenNext is the leading runtime-test candidate, not yet approved for production deployment.
+- [ ] Add Vitest/React Testing Library unit and component test setup, then Playwright smoke coverage; no test framework is currently installed.
+- [ ] Investigate the root-layout prerender workaround and resolve/track existing lint and ESLint peer-dependency warnings.
+- [ ] Complete non-production Cloudflare runtime proof before deployment; no Cloudflare resources or adapter packages are configured.
 
 **Exit criteria:** An approved architecture and a verified empty application scaffold with reproducible local setup.
 
