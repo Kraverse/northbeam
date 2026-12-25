@@ -1,6 +1,6 @@
 # Northbeam — Development Roadmap
 
-**Overall status:** Milestone 0 in progress. Architecture not approved. A frontend UI prototype (mock data) is committed locally on `integration/m0-foundation` (`c400951`) and awaiting GitHub push and owner review. No milestone exit criteria are met.
+**Overall status (2026-12-25):** Milestone 0 remains in progress; architecture is not approved. The frontend prototype is on `main`. PR #3 established passing typecheck/lint/build CI; PR #4 merged passing OpenNext build and vinext compatibility checks. No backend, auth, database, or live AI integration exists. No milestone exit criteria are met.
 **Delivery style:** Short, reviewable iterations. Complete one iteration, verify it, update project state, and stop for owner review before the next major task.
 
 Status labels used below: `[x]` verified, `[~]` implemented in the prototype UI only (mock data, not verified against the milestone's acceptance criteria), `[ ]` not started.
@@ -9,10 +9,11 @@ Status labels used below: `[x]` verified, `[~]` implemented in the prototype UI 
 
 - [x] Create public GitHub repository with `main` default branch.
 - [x] Add initial project documentation (`e146625`, `f45ae2f` on `origin/main`).
-- [~] Integrate the frontend UI prototype onto `integration/m0-foundation` (owner-directed exception, see `docs/DECISIONS.md` P-008). Committed as `573da91` and `c400951`. **Not pushed. Not merged to `main`.** Blocked: this session has no GitHub write access to the repository (push check refused).
-- [ ] Review product scope and architecture recommendation with owner.
-- [ ] Approve technology decisions and document trade-offs.
-- [ ] Establish local development, environment template, formatting, linting, type checking, tests, and CI approach. (Lint and build run manually; no tests, CI, or formatter configured yet. 25 lint warnings open.)
+- [x] Publish the frontend prototype to the GitHub default branch through the repository's owner-directed integration work; the UI remains a mock-data prototype, not a completed product.
+- [x] Add GitHub Actions baseline CI (PR #3): clean install, TypeScript, ESLint, and production build all passed.
+- [x] Run Cloudflare adapter compatibility spike (PR #4): OpenNext Worker bundle build passed with a Cache Components support warning; vinext scan reported 90% compatibility with two partial areas. Findings and a Proposed recommendation are recorded in `docs/ARCHITECTURE.md` and `docs/DECISIONS.md`.
+- [ ] Complete architecture recommendation and owner approval. Hosting, database, auth, AI, embeddings, and retrieval choices remain Proposed/Open.
+- [ ] Add unit/component/integration/browser tests after the test stack and architecture are approved. No test framework is currently installed.
 
 **Exit criteria:** An approved architecture and a verified empty application scaffold with reproducible local setup.
 

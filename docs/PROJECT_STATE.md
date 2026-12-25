@@ -183,3 +183,26 @@ This section supersedes any earlier local-only / push-blocked status recorded be
 ### Next task
 
 Review the published branch and complete the architecture recommendation before adding backend features. Keep the technology stack marked **proposed** until the owner approves it. Do not merge to `main` or begin M2-a automatically. The next development session must read `CLAUDE.md` and this file first.
+
+
+---
+
+## Latest verified GitHub status — 25 December 2026
+
+This update supersedes the older local-only, unpublished-branch, and no-CI status statements above where they conflict.
+
+- **Repository:** `Kraverse/northbeam`; work is being delivered through reviewed pull requests to `main`.
+- **PR #3:** merged — baseline GitHub Actions CI now runs clean install, TypeScript, ESLint, and production build. The PR check completed successfully.
+- **PR #4:** merged — Cloudflare adapter compatibility spike. Both jobs completed successfully:
+  - OpenNext Cloudflare build: Next.js 16.5.3 app compiled, TypeScript passed, all 29 routes generated, and Worker bundle `.open-next/worker.js` was produced.
+  - vinext scan: 90% compatible (8 supported, 2 partial, 0 issues). Partial areas: Turbopack loader rules ignored and incomplete Cache Components support.
+- **Important Cloudflare limitation:** OpenNext build emitted a warning that Cache Components are not fully supported on Cloudflare yet. Build success does not establish runtime correctness.
+- **Temporary dependency audit:** the isolated OpenNext install reported 4 moderate advisories in its temporary combined dependency tree; the normal repository `npm ci` reported 0 vulnerabilities. Adapter packages were not added to the repository manifest or lockfile.
+- **No deployment/provisioning:** no Cloudflare account, secrets, Worker resource, database, auth provider, or production deployment was created. No app migration was performed.
+- **Architecture status:** still awaiting owner approval. T-006 in `docs/DECISIONS.md` records OpenNext as a **proposed** leading Cloudflare candidate only.
+- **Application status:** frontend remains a mock-data prototype. There is no backend, real authentication, persistent database, real AI retrieval, or live IT-system integration.
+- **Tests:** no unit, component, integration, or browser test framework has been added yet. CI currently verifies typecheck, lint, and production build only.
+
+### Exact next task
+
+Complete the architecture recommendation and owner review before backend or provider-specific feature work. In particular, decide whether Cloudflare Workers is still the hosting target after considering the Cache Components warning and whether a runtime proof-of-concept is acceptable. Keep all technology choices Proposed/Open until explicitly approved. Do not add Cloudflare adapter dependencies, configure secrets, provision services, or deploy without approval.

@@ -166,3 +166,33 @@ Proposed only. It assumes a Postgres-style database with row-level tenant polici
 - `eval_datasets`, `eval_cases`, `eval_runs`, `eval_results`
 
 Not ported: an earlier local draft's FastAPI-specific API outline. It assumed a backend framework that has not been approved. An API surface should be drafted after T-002 and T-003 are decided.
+
+
+## 12. Cloudflare adapter compatibility spike (2026-12-25)
+
+**Evidence:** PR #4, merged to `main`: https://github.com/Kraverse/northbeam/pull/4. The checks ran against the existing Next.js 16.5.3 application and did not modify application dependencies or deploy resources.
+
+### OpenNext result
+
+- `@opennextjs/cloudflare` 1.21.2 completed a full Cloudflare Worker bundle build.
+- Next.js compilation, TypeScript, and generation of all 29 routes completed.
+- The build recognized Cache Components and Partial Prefetching, and emitted partial-prerendered routes.
+- **Important limitation:** OpenNext emitted: “Cache Components are not fully supported on Cloudflare yet.” A successful bundle build is not proof that every cache/revalidation behavior works at runtime on Workers.
+
+### vinext result
+
+- `vinext check` reported **90% compatible**: 8 supported, 2 partial, 0 issues.
+- `next/link`, `next/navigation`, Tailwind CSS, lucide-react, Radix Dialog, App Router, 26 pages, and 4 layouts were recognized as supported.
+- Turbopack loader rules are ignored by vinext (partial support).
+- `cacheComponents` support is experimental/incomplete (partial support).
+- The scanner is a static compatibility report, not a migration or runtime test.
+
+### Recommendation — Proposed, not approved
+
+Keep the existing Next.js application unchanged and carry **OpenNext as the leading Cloudflare adapter candidate** for a runtime proof-of-concept. It produced a complete Worker bundle while preserving the current Next.js build path. Do not adopt vinext yet: its own report flags two partial areas that overlap with current app configuration.
+
+This is not a production-hosting approval. Before choosing Cloudflare Workers, verify runtime behavior for Cache Components, Partial Prefetching, request-time rendering, middleware, static assets, and the app's existing Suspense workaround in a non-production preview. If those tests fail or require risky changes, reassess the hosting target rather than silently removing app features.
+
+The compatibility workflow's temporary dependency install also reported **4 moderate advisories** in its temporary combined dependency tree. The repository's regular `npm ci` reported 0 vulnerabilities. Inspect the adapter dependency tree and advisories before adding adapter packages to the application manifest. No dependency or lockfile change was made by PR #4.
+
+No adapter package, Wrangler configuration, Cloudflare account, secret, resource, or deployment has been added to the app.
