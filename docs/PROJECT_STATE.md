@@ -4,12 +4,12 @@
 
 ## Current status
 
-- **Overall phase:** Milestone 0 — Repository and architecture foundation. Architecture is **not approved**.
+- **Overall phase:** Milestone 0 — Repository and architecture foundation. Architecture T-001 through T-007 was approved by the owner on 2026-12-24; compatibility, provisioning, data and cost gates remain.
 - **Current milestone:** Milestone 0 (GitHub numbering, see `docs/ROADMAP.md`).
-- **Current iteration:** Owner-directed integration of the frontend prototype onto GitHub (not a numbered milestone iteration). Status: **implemented locally, committed, not pushed, not merged** (push refused: no GitHub write access for this session — see Blockers).
+- **Current iteration:** Repository quality baseline and Cloudflare adapter compatibility checks are merged. PR #3 CI passes typecheck/lint/build; PR #4 OpenNext build and vinext scan pass with documented caveats.
 - **Application implementation:** A frontend UI prototype exists with **mock data only**. It has no backend, no authentication, no database, no real AI, and no working simulated-action adapters. It is UI-only and is not verified against any milestone's acceptance criteria.
 - **Repository:** `Kraverse/northbeam` (public). Default branch `main`.
-- **Owner directive that governs this state:** GitHub is the single source of truth. Do not force-push, reset, or delete. Do not merge into `main` until the owner reviews.
+- **Owner directive that governs this state:** GitHub is the single source of truth. Use small reviewed PRs. Never force-push, reset, or delete. Do not provision paid services or deploy without separate approval.
 
 ## Git state (verified 2026-12-24)
 
@@ -206,3 +206,29 @@ This update supersedes the older local-only, unpublished-branch, and no-CI statu
 ### Exact next task
 
 Complete the architecture recommendation and owner review before backend or provider-specific feature work. In particular, decide whether Cloudflare Workers is still the hosting target after considering the Cache Components warning and whether a runtime proof-of-concept is acceptable. Keep all technology choices Proposed/Open until explicitly approved. Do not add Cloudflare adapter dependencies, configure secrets, provision services, or deploy without approval.
+
+
+---
+
+## Latest verified status — 25 December 2026 (supersedes conflicting legacy sections above)
+
+- **Main branch latest documentation commit:** `439eecb6d6e52b944804741b2f62a013e6cc97df` (PR #5).
+- **Architecture approval:** the owner explicitly approved T-001 through T-007 on 2026-12-24 in response to the architecture proposal ("ok lets continue with these"). The approval authorizes implementation planning and compatibility work, not paid upgrades, provider provisioning, secrets or production deployment. See the owner approval record in `docs/DECISIONS.md`.
+- **PR #3:** merged; CI typecheck, ESLint and production build passed.
+- **PR #4:** merged; OpenNext 1.21.2 produced a Worker bundle for Next.js 16.5.3 and 29 routes; it warned Cache Components are not fully supported on Cloudflare. vinext scan reported 90% compatible (8 supported, 2 partial) with Turbopack loader rules and Cache Components flagged partial.
+- **PR #5:** merged; this document and roadmap record the compatibility findings. CI typecheck, ESLint and production build passed on the PR and on the merge commit.
+- **Cloudflare adapter:** OpenNext is the leading candidate for a non-production runtime proof-of-concept, not a final production selection. No adapter package, Wrangler config, Cloudflare resource, secret or deployment exists in the app.
+- **Database/auth/AI:** Supabase Postgres in Mumbai, Supabase Auth/Google OAuth, Groq GPT-OSS 120B and Cloudflare BGE-small are accepted initial architecture choices/candidates under T-003/T-004/T-005, but no provider project, OAuth app, key or migration has been provisioned.
+- **App status:** still a mock-data frontend prototype. No backend, real auth, persistent database, real retrieval, or live IT integration.
+- **Tests:** GitHub Actions verifies typecheck, lint and build. Vitest, React Testing Library and Playwright are accepted but not yet installed; there are no unit/component/e2e tests yet.
+- **Temporary dependency audit:** isolated adapter installation reported 4 moderate advisories in its temporary combined dependency tree. Normal repository `npm ci` reported 0 vulnerabilities. Inspect advisories before adding adapter packages.
+- **Known cleanup:** 25 existing ESLint warnings were reported in the earlier handoff; CI succeeds because warnings are not errors. The root-layout `export const instant = false` workaround still requires investigation.
+
+### Exact next task
+
+Continue Milestone 0, compatibility and quality baseline:
+1. Add Vitest and React Testing Library with a minimal, working test setup and focused tests for pure utilities/domain behavior; do not introduce backend or provider SDKs.
+2. Add Playwright configuration and one smoke test for the existing demo routes only if it can run reliably in GitHub Actions without external services.
+3. Keep OpenNext runtime verification as a separate preview gate; do not add Cloudflare deployment configuration or provision resources.
+4. Resolve or explicitly track the 25 lint warnings and investigate the ESLint peer-dependency compatibility.
+5. Update this handoff and stop for review before starting Supabase provisioning or identity implementation.
