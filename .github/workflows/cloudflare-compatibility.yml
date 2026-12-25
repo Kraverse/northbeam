@@ -1,0 +1,69 @@
+name: Cloudflare adapter compatibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "next.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/cloudflare-compatibility.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-compat-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vinext-check:
+    name: vinext compatibility scan (non-destructive)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Scan existing Next.js app
+        run: npx --yes vinext check
+
+  opennext-build:
+    name: OpenNext Cloudflare adapter build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install adapter for isolated compatibility test
+        run: npm install --no-save --package-lock=false @opennextjs/cloudflare@latest wrangler@latest
+      - name: Create temporary OpenNext configuration
+        run: |
+          cat > open-next.config.ts <<'EOF'
+          import { defineCloudflareConfig } from "@opennextjs/cloudflare";
+          export default defineCloudflareConfig();
+          EOF
+          cat > wrangler.jsonc <<'EOF'
+          {
+            "$schema": "./node_modules/wrangler/config-schema.json",
+            "name": "northbeam-compatibility-test",
+            "main": ".open-next/worker.js",
+            "compatibility_date": "2026-12-25",
+            "compatibility_flags": ["nodejs_compat"],
+            "assets": {
+              "directory": ".open-next/assets",
+              "binding": "ASSETS"
+            }
+          }
+          EOF
+      - name: Build with OpenNext (no deployment)
+        run: npx opennextjs-cloudflare build
