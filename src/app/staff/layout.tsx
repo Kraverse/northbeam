@@ -1,9 +1,16 @@
 import { AppShell } from "@/components/shell/app-shell";
-import { currentUser } from "@/lib/mock-data";
+import { requireRole } from "@/lib/auth";
 
-export default function StaffLayout({ children }: { children: React.ReactNode }) {
+export default async function StaffLayout({ children }: { children: React.ReactNode }) {
+  const context = await requireRole("staff");
   return (
-    <AppShell role="staff" user={currentUser.staff} notificationCount={3} notificationHref="/staff/tickets">
+    <AppShell
+      role="staff"
+      user={{ name: context.name, title: "IT Support" }}
+      workspaceName={context.workspaceName ?? "Workspace"}
+      notificationCount={3}
+      notificationHref="/staff/tickets"
+    >
       {children}
     </AppShell>
   );

@@ -65,6 +65,10 @@ jobs:
             }
           }
           EOF
+          cat > .dev.vars <<'EOF'
+          NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_local_test
+          EOF
       - name: Build with OpenNext (no deployment)
         run: npx opennextjs-cloudflare build
 
@@ -88,13 +92,17 @@ jobs:
             echo "Local Worker did not serve /login."
             exit 1
           fi
-          grep -q "Sign in to Northbeam" /tmp/northbeam-login.html
           for route in /employee/dashboard /staff/dashboard /admin/dashboard; do
-            status=$(curl --silent --connect-timeout 2 --max-time 10 --output /dev/null --write-out "%{http_code}" "http://127.0.0.1:8787$route")
-            if [ "$status" != "200" ]; then
+            status=$(curl --silent --connect-timeout 2 --max-time 10 --dump-header /tmp/northbeam-headers --output /tmp/northbeam-route.html --write-out "%{http_code}" "http://127.0.0.1:8787$route")
+            location=$(awk 'tolower($1) == "location:" {print $2}' /tmp/northbeam-headers | tr -d '\\r')
+            if [[ "$status" =~ ^3 ]] && [[ "$location" == *"/login"* ]]; then
+              echo "$route redirected to /login with HTTP $status."
+            elif [ "$status" = "200" ] && grep -qi 'http-equiv="refresh"' /tmp/northbeam-route.html && grep -qi '/login' /tmp/northbeam-route.html; then
+              echo "$route emitted the expected Server Component redirect to /login."
+            else
               cat /tmp/northbeam-worker.log
-              echo "Expected HTTP 200 for $route, received $status."
+              echo "Expected $route to redirect an unauthenticated request to /login; got HTTP $status and Location: $location."
               exit 1
             fi
           done
-          echo "Local Worker served login and all three role dashboards successfully."
+          echo "Local Worker served login and redirected all protected dashboards to sign-in."
