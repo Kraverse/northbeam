@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +9,6 @@ import { ArrowLeft, Building2 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function CreateWorkspacePage() {
-  const router = useRouter();
   const [name, setName] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
