@@ -1,18 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { PageHeader } from "@/components/shell/app-shell";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TicketRow } from "@/components/tickets/ticket-row";
-import { tickets, currentUser, statusLabel, statusVariant, priorityVariant } from "@/lib/mock-data";
+import { tickets, currentUser } from "@/lib/mock-data";
 import { Search, Inbox } from "lucide-react";
-import { timeAgo } from "@/lib/utils";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { UserPlus } from "lucide-react";
