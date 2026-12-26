@@ -42,7 +42,7 @@ create table public.workspace_invites (
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
   email text not null check (email = lower(trim(email))),
   role public.workspace_role not null default 'employee',
-  token_hash text not null unique check (token_hash ~ '^[a-f0-9]{64}
+  token_hash text not null unique check (token_hash ~ '^[a-f0-9]{64}$'),
   invited_by uuid not null references auth.users(id) on delete restrict,
   expires_at timestamptz not null,
   accepted_at timestamptz,
