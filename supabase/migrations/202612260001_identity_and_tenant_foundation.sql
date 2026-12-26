@@ -284,9 +284,10 @@ revoke all on table public.workspaces, public.profiles, public.memberships, publ
 
 grant select on public.workspaces to authenticated;
 grant update (name, email_domain) on public.workspaces to authenticated;
-grant select, update (full_name, avatar_url) on public.profiles to authenticated;
 grant select on public.profiles to authenticated;
-grant select, update (role, status) on public.memberships to authenticated;
+grant update (full_name, avatar_url) on public.profiles to authenticated;
+grant select on public.memberships to authenticated;
+grant update (role, status) on public.memberships to authenticated;
 grant select, insert, update on public.workspace_invites to authenticated;
 grant execute on function public.is_workspace_member(uuid) to authenticated;
 grant execute on function public.has_workspace_role(uuid, public.workspace_role[]) to authenticated;
