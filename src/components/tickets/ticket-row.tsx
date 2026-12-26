@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { statusLabel, statusVariant, priorityVariant, type Ticket } from "@/lib/mock-data";
-import { timeAgo, cn } from "@/lib/utils";
+import { statusLabel, statusVariant, type Ticket } from "@/lib/mock-data";
+import { timeAgo } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
 
 export function TicketRow({ ticket, href }: { ticket: Ticket; href: string }) {

@@ -1,7 +1,7 @@
 import { Topbar } from "@/components/shell/topbar";
 import { DemoBanner } from "@/components/shell/demo-banner";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
-import { navConfig, roleHelp } from "@/lib/nav-config";
+import { roleHelp } from "@/lib/nav-config";
 import type { Role } from "@/lib/mock-data";
 import { Badge } from "@/components/ui/badge";
 import { workspace } from "@/lib/mock-data";

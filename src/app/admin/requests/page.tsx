@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { EmptyState } from "@/components/ui/empty-state";
 import { accessRequests as seed, requestStatusLabel, requestStatusVariant, type AccessRequest, type RequestStatus } from "@/lib/mock-data";
-import { timeAgo, cn } from "@/lib/utils";
+import { timeAgo } from "@/lib/utils";
 import { ShieldCheck, Sparkles, Check, X } from "lucide-react";
 import { toast } from "sonner";
 

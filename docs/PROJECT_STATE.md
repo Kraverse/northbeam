@@ -4,9 +4,9 @@
 
 ## Current status
 
-- **Overall phase:** Milestone 0 — Repository and architecture foundation. Architecture T-001 through T-007 was approved by the owner on 2026-12-24; compatibility, provisioning, data and cost gates remain.
-- **Current milestone:** Milestone 0 (GitHub numbering, see `docs/ROADMAP.md`).
-- **Current iteration:** Repository quality baseline and Cloudflare adapter compatibility checks are merged. PR #3 CI passes typecheck/lint/build; PR #4 OpenNext build and vinext scan pass with documented caveats.
+- **Overall phase:** Milestones 0–1 in progress. Architecture T-001 through T-007 was approved by the owner on 2026-12-24. CI and local OpenNext Worker runtime smoke tests pass with Cache Components disabled; Supabase provisioning and OAuth credentials remain gated.
+- **Current milestone:** Milestone 0 test foundation and Milestone 1 identity groundwork (see `docs/ROADMAP.md`).
+- **Current iteration:** PRs #3–#6 are merged. PR #7 adds Node-native unit tests, CI execution, a Supabase identity/RLS migration (not applied), initial database types and setup notes. CI passes; OpenNext local Worker smoke test passes with the tested runtime-compatible config.
 - **Application implementation:** A frontend UI prototype exists with **mock data only**. It has no backend, no authentication, no database, no real AI, and no working simulated-action adapters. It is UI-only and is not verified against any milestone's acceptance criteria.
 - **Repository:** `Kraverse/northbeam` (public). Default branch `main`.
 - **Owner directive that governs this state:** GitHub is the single source of truth. Use small reviewed PRs. Never force-push, reset, or delete. Do not provision paid services or deploy without separate approval.
@@ -43,13 +43,14 @@ UI-only or not functional (do not treat as complete):
 - Notifications, people management, workflows, and audit logs are display-only.
 - Sign-in and onboarding screens are visual. There is no Google OAuth, no session, no membership check, and no tenant isolation.
 
-Not started:
+Remaining / not yet complete:
 
-- [ ] Owner review of product scope and architecture recommendation.
-- [ ] Approved technology architecture (T-001 through T-005 remain Proposed or Open).
-- [ ] Backend, database, auth, tenant isolation, AI provider, retrieval, simulated adapters, audit log.
-- [ ] Automated tests (none exist). No test framework is installed.
-- [ ] CI, formatting configuration, environment loading.
+- [ ] Create a dedicated Northbeam Supabase project in Mumbai; the only connected project is Dhobixpert and must not be reused.
+- [ ] Apply and verify the identity/RLS migration against the dedicated project, including cross-tenant positive and negative tests.
+- [ ] Configure Google OAuth credentials and connect Supabase Auth to Next.js with secure callbacks, sessions, workspace membership checks and server-side role guards.
+- [ ] Add React Testing Library and Playwright with a committed, reproducible lockfile; add auth and cross-tenant integration tests.
+- [ ] Implement persistent application data, ticket/request authorization and the remaining backend modules.
+- [ ] Resolve the ESLint peer dependency warning (ESLint 10 is outside the declared peer range of several eslint-config-next plugins).
 
 ## Files created or materially changed in this integration
 
@@ -232,3 +233,23 @@ Continue Milestone 0, compatibility and quality baseline:
 3. Keep OpenNext runtime verification as a separate preview gate; do not add Cloudflare deployment configuration or provision resources.
 4. Resolve or explicitly track the 25 lint warnings and investigate the ESLint peer-dependency compatibility.
 5. Update this handoff and stop for review before starting Supabase provisioning or identity implementation.
+
+
+## Latest iteration — 2026-12-26 (branch: feat/m0-m1-foundation)
+
+- Added `npm test` using Node 22's built-in test runner and TypeScript type stripping. Tests cover shared initials/time formatting and static security invariants in the identity migration. No new package dependency was added, so the existing npm lockfile remains unchanged.
+- CI now runs the unit tests before typecheck, lint and production build.
+- Added a versioned Supabase migration for workspaces, profiles, workspace memberships, email-bound single-use invites, role helpers, workspace creation/invite acceptance RPCs, updated-at triggers, explicit grants/revokes and RLS policies.
+- Added initial TypeScript database declarations and Supabase setup notes.
+- **Not yet verified:** SQL has not been applied to a live Northbeam database; PostgreSQL policy behavior and cross-tenant isolation tests have not run. Do not treat the schema as production-ready until those checks pass.
+- **Provider account status:** the connected Supabase account has a Dhobixpert project only. It is unrelated and must not be reused. No Northbeam project was provisioned.
+- **Still blocked on external setup:** dedicated Northbeam Supabase project in Mumbai, Google OAuth client credentials/provider configuration, `@supabase/ssr` and `@supabase/supabase-js` dependencies with a committed lockfile update, app callback/session/membership wiring, and browser/component tests.
+
+
+## Latest verified runtime update — 2026-12-26
+
+- The original OpenNext Worker smoke test failed with Cache Components enabled: the Workers runtime cancelled `/login` because the request handler hung while Next.js warned about `setTimeout()` support.
+- A diagnostic build with `cacheComponents: false`, `partialPrefetching: false`, and no root-layout `instant` export successfully served `/login`, `/employee/dashboard`, `/staff/dashboard`, and `/admin/dashboard` with HTTP 200.
+- The actual app config now uses those tested settings. The `instant` workaround was removed. The compatibility workflow now tests the actual app configuration, without deploying.
+- Latest CI: 10 unit assertions pass; TypeScript, ESLint and Next.js production build pass. ESLint unused-import warnings are cleared. `npm ci` still reports peer dependency warnings because the project uses ESLint 10 while Next.js plugins declare ESLint 9 as their maximum supported major.
+- Milestone 0 is not fully complete: React Testing Library and Playwright coverage remain outstanding. Milestone 1 is not complete: the migration is not applied and authentication is not connected.

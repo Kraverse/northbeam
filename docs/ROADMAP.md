@@ -1,6 +1,6 @@
 # Northbeam — Development Roadmap
 
-**Overall status (2026-12-25):** Milestone 0 remains in progress. The owner approved architecture decisions T-001 through T-007 on 2026-12-24, subject to explicit compatibility, provisioning, data and cost gates. PR #3 CI and PR #4 adapter compatibility checks are merged and passing; OpenNext still needs a runtime proof-of-concept because of its Cache Components warning. No backend, auth, database, or live AI integration exists.
+**Overall status (2026-12-26):** Milestones 0 and 1 remain in progress. PRs #3–#6 are merged; PR #7 adds unit tests and the unapplied identity/RLS migration. CI passes. OpenNext local Worker smoke tests now pass for login and all three role dashboards with Cache Components and Partial Prefetching disabled. React Testing Library, Playwright, live Supabase, Google OAuth and app session wiring remain incomplete.
 **Delivery style:** Short, reviewable iterations. Complete one iteration, verify it, update project state, and stop for owner review before the next major task.
 
 Status labels used below: `[x]` verified, `[~]` implemented in the prototype UI only (mock data, not verified against the milestone's acceptance criteria), `[ ]` not started.
@@ -15,19 +15,19 @@ Status labels used below: `[x]` verified, `[~]` implemented in the prototype UI 
 - [x] Complete architecture recommendation and owner approval: T-001 through T-007 accepted on 2026-12-24; see `docs/DECISIONS.md`.
 - [x] Establish baseline GitHub Actions CI for typecheck, lint and production build (PR #3).
 - [x] Run adapter compatibility spike (PR #4): OpenNext build passed with Cache Components warning; vinext scan 90% compatible with two partial areas. OpenNext is the leading runtime-test candidate, not yet approved for production deployment.
-- [ ] Add Vitest/React Testing Library unit and component test setup, then Playwright smoke coverage; no test framework is currently installed.
-- [ ] Investigate the root-layout prerender workaround and resolve/track existing lint and ESLint peer-dependency warnings.
-- [ ] Complete non-production Cloudflare runtime proof before deployment; no Cloudflare resources or adapter packages are configured.
+- [~] Add initial Node-native unit tests for shared formatting utilities and identity-migration security invariants; CI runs them. Vitest/React Testing Library component coverage and Playwright browser smoke tests remain pending.
+- [x] Remove the obsolete root-layout `instant` workaround. Disable Cache Components and Partial Prefetching for the verified Worker baseline. Remove the 25 unused-import/variable lint warnings. Track the remaining ESLint 10 vs plugin peer-range warning.
+- [x] Run a non-production local OpenNext Worker smoke test: `/login`, `/employee/dashboard`, `/staff/dashboard` and `/admin/dashboard` returned HTTP 200. This is a local runtime check, not a production deployment or uptime proof.
 
 **Exit criteria:** An approved architecture and a verified empty application scaffold with reproducible local setup.
 
 ## Milestone 1 — Application foundation and identity
 
 - [~] Create the app scaffold and shared design tokens matching the approved Northbeam references. (Prototype scaffold and tokens exist; not yet approved as the foundation.)
-- [ ] Implement workspace, user, and membership data model.
-- [ ] Implement Google sign-in and secure callback/session handling.
-- [ ] Implement workspace onboarding and membership/domain authorization. (Onboarding screens exist visually only.)
-- [ ] Enforce role-based server authorization and tenant isolation.
+- [~] Define workspace, profile, membership, invite and role schema in a versioned Supabase migration with RLS policies and security-definer onboarding RPCs. Migration is reviewed in code but not applied to a live project.
+- [ ] Implement Google sign-in and secure callback/session handling. Supabase Auth is not connected to the Next.js app; Google OAuth credentials are not configured.
+- [~] Define invite-first workspace creation and membership authorization in SQL. Next.js onboarding screens remain visual only; no domain-based auto-join is allowed.
+- [~] Add initial RLS policies and role helper functions in the unapplied migration. Server-side route authorization and live cross-tenant policy tests remain pending.
 - [~] Add synthetic seed data and a persistent demo indicator. Indicator implemented in the UI (`DEMO WORKSPACE · SYNTHETIC DATA · SIMULATED ACTIONS`). Seed data is hard-coded in `src/lib/mock-data.ts`, not a seed pipeline.
 - [ ] Add tests for auth, membership, role denial, and cross-tenant isolation.
 

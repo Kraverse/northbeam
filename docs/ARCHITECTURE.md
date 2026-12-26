@@ -9,7 +9,7 @@
 | Area | Recommendation | Decision status |
 |---|---|---|
 | Application shape | TypeScript modular monolith; keep the existing Next.js App Router UI | Accepted (T-001/T-002) |
-| Hosting | Cloudflare Workers; OpenNext is the leading adapter candidate after the compatibility spike, pending runtime proof | Accepted target; adapter gate open |
+| Hosting | Cloudflare Workers; OpenNext local runtime smoke verified with Cache Components and Partial Prefetching disabled | Accepted target; production deployment gate remains open |
 | Database | Supabase-managed PostgreSQL, primary region Mumbai (`ap-south-1`) | Accepted; provisioning gate remains (T-003) |
 | Authentication | Supabase Auth with Google OAuth; invite-first workspace membership | Accepted (T-004) |
 | Tenant security | PostgreSQL Row Level Security (RLS), server-side role checks, and tenant-isolation tests | Accepted (T-003/T-004) |
@@ -75,11 +75,11 @@ Cloudflare's Workers Free plan currently includes 100,000 requests/day but only 
 
 Cloudflare's current Next.js documentation recommends **vinext** as the default path for new Next.js-on-Workers projects. Its OpenNext guide documents support for most Next.js features and is relevant when maintaining an existing Next.js application. [2]
 
-**Compatibility evidence (2026-12-25):** PR #4 ran both paths against the current app. The OpenNext Cloudflare adapter completed a Worker bundle build, but warned that Cache Components are not fully supported on Cloudflare yet. The vinext scanner reported 90% compatibility (8 supported, 2 partial, 0 issues); it marked Turbopack loader rules as ignored and `cacheComponents` as experimental/incomplete. The full results are recorded in §13.
+**Compatibility evidence (2026-12-25–26):** PR #4 completed the OpenNext bundle build and vinext scan (90% compatible: 8 supported, 2 partial, 0 issues). The first local Worker smoke test failed with Cache Components enabled because the Workers runtime cancelled a hung request while Next.js warned about `setTimeout()` behavior. A diagnostic build with Cache Components and Partial Prefetching disabled, and the root-layout `instant` export removed, served `/login` and all three role dashboards with HTTP 200. The app now uses that verified configuration. The full results are recorded in §13 and the latest runtime update below.
 
-**Updated recommendation:** retain Next.js 16 and carry OpenNext as the leading adapter candidate for a non-production runtime proof-of-concept. Do not migrate to vinext yet because its reported partial areas overlap with the current app configuration. Do not deploy or remove features/workarounds based on a successful build alone. Do not use `output: "export"` as a workaround for a full-stack app.
+**Updated recommendation:** retain Next.js 16 and OpenNext. The local Worker smoke test passes with Cache Components and Partial Prefetching disabled; keep both disabled until Cloudflare runtime support is verified. Do not migrate to vinext yet because its reported partial areas overlap with the current app configuration. The local smoke test is not production deployment approval or a production-scale test. Do not use `output: "export"` as a workaround for a full-stack app.
 
-The current prototype has `export const instant = false` in the root layout to work around a prerender issue. This must be investigated during the deployment spike rather than copied forward blindly. The UI prototype has not been deployed to Workers.
+The root-layout `export const instant = false` workaround was removed after the local Worker diagnostic showed that the app builds and serves routes without it when Cache Components are disabled. The UI prototype has not been deployed to Workers.
 
 ### Hosting alternatives
 
@@ -283,3 +283,12 @@ Source: merged PR #4 — https://github.com/Kraverse/northbeam/pull/4. These wer
 ### Decision
 
 Retain Next.js and use OpenNext as the leading candidate for a bounded runtime proof-of-concept. Do not adopt vinext or deploy until the runtime gates above pass. The isolated adapter install reported 4 moderate advisories in its temporary dependency tree; the normal repository `npm ci` reported 0 vulnerabilities. Review those advisories before adding adapter dependencies to the app manifest. No adapter package or lockfile change has been committed.
+
+
+## 14. Local Worker runtime verification (2026-12-26)
+
+- The compatibility workflow builds the current Next.js app with OpenNext and starts Wrangler locally; no Cloudflare account, secret, deployment or billable resource is used.
+- With `cacheComponents: true`, the local Worker returned HTTP 500 for `/login`. Logs showed the Workers runtime cancelling the request as hung, alongside Next.js' warning about Cache Components and `setTimeout()` behavior.
+- A diagnostic run with `cacheComponents: false`, `partialPrefetching: false`, and the root-layout `instant` export removed passed. The actual app configuration was updated to match this tested setup.
+- The latest workflow then passed its local Worker smoke test for `/login`, `/employee/dashboard`, `/staff/dashboard`, and `/admin/dashboard` (all HTTP 200). This verifies basic request-time runtime behavior only; it does not verify production caching/revalidation, scale, secrets, or deployment.
+- Keep Cache Components and Partial Prefetching disabled until a future adapter/runtime version passes the same smoke test with those features enabled.
