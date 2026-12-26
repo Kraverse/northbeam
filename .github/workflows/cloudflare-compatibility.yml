@@ -72,6 +72,7 @@ jobs:
         run: |
           sed -i 's/cacheComponents: true/cacheComponents: false/' next.config.ts
           sed -i 's/partialPrefetching: true/partialPrefetching: false/' next.config.ts
+          sed -i '/export const instant = false;/d' src/app/layout.tsx
           npx opennextjs-cloudflare build
 
       - name: Run local Worker smoke test (no deployment)
