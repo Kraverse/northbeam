@@ -223,9 +223,6 @@ alter table public.workspace_invites enable row level security;
 create policy workspaces_select_member
   on public.workspaces for select to authenticated
   using (public.is_workspace_member(id));
-create policy workspaces_insert_creator
-  on public.workspaces for insert to authenticated
-  with check (created_by = (select auth.uid()));
 create policy workspaces_update_admin
   on public.workspaces for update to authenticated
   using (public.has_workspace_role(id, array['admin']::public.workspace_role[]))
@@ -234,9 +231,6 @@ create policy workspaces_update_admin
 create policy profiles_select_self_or_teammate
   on public.profiles for select to authenticated
   using (public.can_view_profile(id));
-create policy profiles_insert_self
-  on public.profiles for insert to authenticated
-  with check (id = (select auth.uid()));
 create policy profiles_update_self
   on public.profiles for update to authenticated
   using (id = (select auth.uid()))
@@ -264,12 +258,11 @@ create policy workspace_invites_update_admin
   using (public.has_workspace_role(workspace_id, array['admin']::public.workspace_role[]))
   with check (public.has_workspace_role(workspace_id, array['admin']::public.workspace_role[]));
 
-grant select, insert, update on public.workspaces to authenticated;
+grant select on public.workspaces to authenticated;
 grant update (name, email_domain) on public.workspaces to authenticated;
-grant select, insert, update on public.profiles to authenticated;
-grant update (full_name, avatar_url) on public.profiles to authenticated;
-grant select, update on public.memberships to authenticated;
-grant update (role, status) on public.memberships to authenticated;
+grant select, update (full_name, avatar_url) on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
+grant select, update (role, status) on public.memberships to authenticated;
 grant select, insert, update on public.workspace_invites to authenticated;
 grant execute on function public.is_workspace_member(uuid) to authenticated;
 grant execute on function public.has_workspace_role(uuid, public.workspace_role[]) to authenticated;
