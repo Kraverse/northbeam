@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 function GoogleGlyph() {
   return (
@@ -31,14 +31,8 @@ function GoogleGlyph() {
 }
 
 export default function LoginPage() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-
   function handleGoogleSignIn() {
-    setLoading(true);
-    setTimeout(() => {
-      router.push("/employee/dashboard");
-    }, 900);
+    toast.error("Google sign-in is not configured yet. Please try again after the workspace administrator completes OAuth setup.");
   }
 
   return (
@@ -58,10 +52,9 @@ export default function LoginPage() {
           size="lg"
           className="w-full justify-center gap-3 text-[14px] font-medium"
           onClick={handleGoogleSignIn}
-          disabled={loading}
         >
-          {loading ? <Loader2 className="size-4 animate-spin" /> : <GoogleGlyph />}
-          {loading ? "Signing in…" : "Continue with Google"}
+          <GoogleGlyph />
+          Continue with Google
         </Button>
       </div>
 
