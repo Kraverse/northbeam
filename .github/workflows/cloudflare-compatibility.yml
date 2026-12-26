@@ -90,11 +90,16 @@ jobs:
           fi
           grep -q "Sign in to Northbeam" /tmp/northbeam-login.html
           for route in /employee/dashboard /staff/dashboard /admin/dashboard; do
-            status=$(curl --silent --connect-timeout 2 --max-time 10 --output /dev/null --write-out "%{http_code}" "http://127.0.0.1:8787$route")
-            if [ "$status" != "200" ]; then
+            status=$(curl --silent --connect-timeout 2 --max-time 10 --dump-header /tmp/northbeam-headers --output /dev/null --write-out "%{http_code}" "http://127.0.0.1:8787$route")
+            if [ "$status" != "307" ] && [ "$status" != "302" ]; then
               cat /tmp/northbeam-worker.log
-              echo "Expected HTTP 200 for $route, received $status."
+              echo "Expected an unauthenticated redirect for $route, received HTTP $status."
+              exit 1
+            fi
+            if ! grep -qi '^location: .*/login' /tmp/northbeam-headers; then
+              cat /tmp/northbeam-worker.log
+              echo "Expected $route to redirect to /login."
               exit 1
             fi
           done
-          echo "Local Worker served login and all three role dashboards successfully."
+          echo "Local Worker served login and redirected all protected dashboards to sign-in."
