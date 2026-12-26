@@ -19,6 +19,7 @@ import { RoleSwitcher } from "@/components/shell/role-switcher";
 import { Logo } from "@/components/shell/logo";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
 import { initials } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
 import type { Role } from "@/lib/mock-data";
 
 export function Topbar({
@@ -33,6 +34,16 @@ export function Topbar({
   notificationHref?: string;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  async function handleSignOut() {
+    const supabase = createClient();
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      window.alert("Unable to sign out. Please try again.");
+      return;
+    }
+    window.location.assign("/login");
+  }
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-surface/80 lg:px-6">
@@ -99,11 +110,9 @@ export function Topbar({
               Preferences
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/login">
-                <LogOut />
-                Sign out
-              </Link>
+            <DropdownMenuItem onSelect={() => void handleSignOut()}>
+              <LogOut />
+              Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
