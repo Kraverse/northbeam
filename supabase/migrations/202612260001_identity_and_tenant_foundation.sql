@@ -219,12 +219,12 @@ create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
 set search_path = public, pg_temp
-as $
+as $$
 begin
   new.updated_at = now();
   return new;
 end;
-$;
+$$;
 
 create trigger workspaces_set_updated_at
   before update on public.workspaces
