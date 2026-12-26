@@ -3,10 +3,6 @@ import "./globals.css";
 import { Suspense } from "react";
 import { Providers } from "./providers";
 
-// Prototype: routes read client-side state (paths, params) and mock time,
-// so render them at request time rather than prerendering at build.
-export const instant = false;
-
 export const metadata: Metadata = {
   title: "Northbeam — IT Helpdesk",
   description:
