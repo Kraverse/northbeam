@@ -35,7 +35,7 @@ If preview deployments use changing hostnames, add a narrowly scoped Vercel prev
 
 - Browser OAuth uses Supabase PKCE and redirects to `/auth/callback`.
 - The callback exchanges the authorization code for a cookie-backed session.
-- Next.js 16 `proxy.ts` refreshes sessions on requests.
+- The legacy Next.js `middleware.ts` Edge convention refreshes sessions on requests. Next.js 16 deprecates this name in favor of `proxy.ts`; the Edge convention is retained here because the current OpenNext Cloudflare build path fails to bundle the Node.js Proxy output. Revisit the rename when the adapter's Proxy bundling path is stable for this app.
 - Server layouts verify JWT claims and active workspace membership before rendering employee, staff or admin areas.
 - A signed-in user without a membership is routed to workspace onboarding.
 - Workspace creation is performed server-side through the authenticated `create_workspace` RPC; the database assigns the creator the admin role.
