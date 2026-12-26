@@ -3,7 +3,6 @@
 import { Suspense } from "react";
 
 import { useParams, useRouter } from "next/navigation";
-import { PageHeader } from "@/components/shell/app-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { RequestTimeline } from "@/components/requests/request-timeline";
