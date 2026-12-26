@@ -4,9 +4,9 @@
 
 ## Current status
 
-- **Overall phase:** Milestone 0 — Repository and architecture foundation. Architecture T-001 through T-007 was approved by the owner on 2026-12-24; compatibility, provisioning, data and cost gates remain.
-- **Current milestone:** Milestone 0 (GitHub numbering, see `docs/ROADMAP.md`).
-- **Current iteration:** Repository quality baseline and Cloudflare adapter compatibility checks are merged. PR #3 CI passes typecheck/lint/build; PR #4 OpenNext build and vinext scan pass with documented caveats.
+- **Overall phase:** Milestones 0–1 in progress. Architecture T-001 through T-007 was approved by the owner on 2026-12-24; provider provisioning, OAuth credentials and live runtime verification remain gated.
+- **Current milestone:** Milestone 0 test foundation and Milestone 1 identity groundwork (see `docs/ROADMAP.md`).
+- **Current iteration:** PRs #3–#6 are merged. This branch adds Node-native unit tests, CI execution, a Supabase identity/RLS migration (not applied), initial database types and setup notes. CI verification is pending.
 - **Application implementation:** A frontend UI prototype exists with **mock data only**. It has no backend, no authentication, no database, no real AI, and no working simulated-action adapters. It is UI-only and is not verified against any milestone's acceptance criteria.
 - **Repository:** `Kraverse/northbeam` (public). Default branch `main`.
 - **Owner directive that governs this state:** GitHub is the single source of truth. Use small reviewed PRs. Never force-push, reset, or delete. Do not provision paid services or deploy without separate approval.
@@ -232,3 +232,14 @@ Continue Milestone 0, compatibility and quality baseline:
 3. Keep OpenNext runtime verification as a separate preview gate; do not add Cloudflare deployment configuration or provision resources.
 4. Resolve or explicitly track the 25 lint warnings and investigate the ESLint peer-dependency compatibility.
 5. Update this handoff and stop for review before starting Supabase provisioning or identity implementation.
+
+
+## Latest iteration — 2026-12-26 (branch: feat/m0-m1-foundation)
+
+- Added `npm test` using Node 22's built-in test runner and TypeScript type stripping. Tests cover shared initials/time formatting and static security invariants in the identity migration. No new package dependency was added, so the existing npm lockfile remains unchanged.
+- CI now runs the unit tests before typecheck, lint and production build.
+- Added a versioned Supabase migration for workspaces, profiles, workspace memberships, email-bound single-use invites, role helpers, workspace creation/invite acceptance RPCs, updated-at triggers, explicit grants/revokes and RLS policies.
+- Added initial TypeScript database declarations and Supabase setup notes.
+- **Not yet verified:** SQL has not been applied to a live Northbeam database; PostgreSQL policy behavior and cross-tenant isolation tests have not run. Do not treat the schema as production-ready until those checks pass.
+- **Provider account status:** the connected Supabase account has a Dhobixpert project only. It is unrelated and must not be reused. No Northbeam project was provisioned.
+- **Still blocked on external setup:** dedicated Northbeam Supabase project in Mumbai, Google OAuth client credentials/provider configuration, `@supabase/ssr` and `@supabase/supabase-js` dependencies with a committed lockfile update, app callback/session/membership wiring, and browser/component tests.
