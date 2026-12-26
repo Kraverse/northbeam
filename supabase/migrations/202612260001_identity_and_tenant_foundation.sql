@@ -295,6 +295,7 @@ grant execute on function public.create_workspace(text, text, text) to authentic
 grant execute on function public.accept_workspace_invite(text) to authenticated;
 
 revoke all on function public.handle_new_auth_user() from public, anon, authenticated;
+revoke all on function public.set_updated_at() from public, anon, authenticated;
 revoke all on function public.is_workspace_member(uuid) from public, anon;
 revoke all on function public.has_workspace_role(uuid, public.workspace_role[]) from public, anon;
 revoke all on function public.can_view_profile(uuid) from public, anon;
