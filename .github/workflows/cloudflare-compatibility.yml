@@ -68,6 +68,12 @@ jobs:
       - name: Build with OpenNext (no deployment)
         run: npx opennextjs-cloudflare build
 
+      - name: Rebuild runtime diagnostic without Cache Components
+        run: |
+          sed -i 's/cacheComponents: true/cacheComponents: false/' next.config.ts
+          sed -i 's/partialPrefetching: true/partialPrefetching: false/' next.config.ts
+          npx opennextjs-cloudflare build
+
       - name: Run local Worker smoke test (no deployment)
         shell: bash
         run: |
