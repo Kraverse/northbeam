@@ -1,17 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, ArrowLeft, Building2 } from "lucide-react";
+import { ArrowLeft, Building2 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function CreateWorkspacePage() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
   const [name, setName] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
@@ -20,11 +17,7 @@ export default function CreateWorkspacePage() {
       toast.error("Enter a company name to continue.");
       return;
     }
-    setLoading(true);
-    setTimeout(() => {
-      toast.success("Workspace created. Welcome to Northbeam.");
-      router.push("/admin/dashboard");
-    }, 1000);
+    toast.error("Workspace creation is not available until you sign in with an authenticated administrator account.");
   }
 
   return (
@@ -68,9 +61,8 @@ export default function CreateWorkspacePage() {
           </p>
         </div>
 
-        <Button type="submit" size="lg" className="w-full" disabled={loading}>
-          {loading && <Loader2 className="size-4 animate-spin" />}
-          {loading ? "Setting up…" : "Create workspace"}
+        <Button type="submit" size="lg" className="w-full">
+          Create workspace
         </Button>
       </form>
     </AuthLayout>
