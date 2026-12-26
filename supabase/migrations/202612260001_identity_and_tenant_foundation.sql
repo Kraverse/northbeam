@@ -188,7 +188,12 @@ begin
     raise exception 'Authentication required' using errcode = '42501';
   end if;
   select lower(u.email) into actor_email
-  from auth.users u where u.id = actor_id;
+  from auth.users u
+  where u.id = actor_id and u.email_confirmed_at is not null;
+
+  if actor_email is null then
+    raise exception 'A verified account email is required to accept an invite' using errcode = '42501';
+  end if;
 
   select * into invite_row
   from public.workspace_invites i
