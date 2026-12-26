@@ -93,12 +93,15 @@ jobs:
             exit 1
           fi
           for route in /employee/dashboard /staff/dashboard /admin/dashboard; do
-            status=$(curl --silent --connect-timeout 2 --max-time 10 --dump-header /tmp/northbeam-headers --output /dev/null --write-out "%{http_code}" "http://127.0.0.1:8787$route")
+            status=$(curl --silent --connect-timeout 2 --max-time 10 --dump-header /tmp/northbeam-headers --output /tmp/northbeam-route.html --write-out "%{http_code}" "http://127.0.0.1:8787$route")
             location=$(awk 'tolower($1) == "location:" {print $2}' /tmp/northbeam-headers | tr -d '\\r')
-            echo "$route returned HTTP $status with Location: $location"
-            if [[ ! "$status" =~ ^3 ]] || [[ "$location" != *"/login"* ]]; then
+            if [[ "$status" =~ ^3 ]] && [[ "$location" == *"/login"* ]]; then
+              echo "$route redirected to /login with HTTP $status."
+            elif [ "$status" = "200" ] && grep -qi 'http-equiv="refresh"' /tmp/northbeam-route.html && grep -qi '/login' /tmp/northbeam-route.html; then
+              echo "$route emitted the expected Server Component redirect to /login."
+            else
               cat /tmp/northbeam-worker.log
-              echo "Expected $route to redirect an unauthenticated request to /login."
+              echo "Expected $route to redirect an unauthenticated request to /login; got HTTP $status and Location: $location."
               exit 1
             fi
           done
