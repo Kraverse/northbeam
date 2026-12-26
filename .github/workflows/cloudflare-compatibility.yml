@@ -76,12 +76,12 @@ jobs:
           worker_pid=$!
           trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
           ready=0
-          for attempt in $(seq 1 30); do
+          for attempt in $(seq 1 12); do
             if curl --silent --fail --connect-timeout 2 --max-time 5 http://127.0.0.1:8787/login > /tmp/northbeam-login.html; then
               ready=1
               break
             fi
-            sleep 2
+            sleep 1
           done
           if [ "$ready" -ne 1 ]; then
             cat /tmp/northbeam-worker.log
