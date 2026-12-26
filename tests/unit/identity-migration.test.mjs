@@ -33,18 +33,11 @@ describe("identity migration security invariants", () => {
   });
 
   it("defines each table, policy and helper exactly once", () => {
-    assert.equal((migration.match(/create table public\\./g) || []).length, 4);
+    assert.equal((migration.match(/create table public\./g) || []).length, 4);
     assert.equal((migration.match(/create policy /g) || []).length, 9);
-    assert.equal((migration.match(/create or replace function public\\./g) || []).length, 7);
-    assert.equal((migration.match(/as \\$\\$/g) || []).length, 7);
-    assert.ok(migration.includes("token_hash ~ '^[a-f0-9]{64}
-    for (const fn of ["create_workspace", "accept_workspace_invite"]) {
-      assert.ok(migration.includes("revoke all on function public." + fn + "("));
-      assert.ok(migration.includes("grant execute on function public." + fn + "("));
-    }
-  });
-});
-"));
+    assert.equal((migration.match(/create or replace function public\./g) || []).length, 7);
+    assert.equal((migration.match(/as \$\$/g) || []).length, 7);
+    assert.ok(migration.includes("token_hash ~ '^[a-f0-9]{64}$'"));
   });
 
   it("revokes public execution and grants authenticated execution for privileged RPCs", () => {
