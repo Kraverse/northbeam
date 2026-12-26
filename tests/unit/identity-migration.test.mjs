@@ -38,6 +38,7 @@ describe("identity migration security invariants", () => {
     assert.equal((migration.match(/create or replace function public\./g) || []).length, 7);
     assert.equal((migration.match(/as \$\$/g) || []).length, 7);
     assert.ok(migration.includes("token_hash ~ '^[a-f0-9]{64}$'"));
+    assert.ok(!migration.includes("grant select, update ("));
   });
 
   it("revokes public execution and grants authenticated execution for privileged RPCs", () => {
